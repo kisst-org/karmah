@@ -99,25 +99,24 @@ action::init-karmah() {
 load-karmah-file() {
     declare -g karmah_klass
     if [[ ! -f "${karmah_file}" ]]; then
-        log-info karmah "skipping $karmah_file"
+        log-info karmah "skipping non-existing karmah-file $karmah_file"
         return
     fi
 
     karmah_dir=$(dirname $karmah_file)
-    common_dir=$(dirname $karmah_dir)/common
+    use-paths ${karmah_dir}
     log-verbose karmah "loading $karmah_file"
     source ${karmah_file}
-    common-karmah
     use-karmah-var karmah_klass
 }
 
-common-karmah() {
-    local force_karmah_klass=$(get-option-value force-karmah-type) # TODO karmah_var will do this
-    use-paths ${karmah_dir}
-    local common_karmah_file=($common_dir/common*.karmah)
-    if [[ -f $common_karmah_file ]]; then
-        log-verbose karmah "loading $common_karmah_file"
-        source $common_karmah_file
-        use-paths $common_karmah_file
+load-optional-karmah-file() {
+    local karmah_file=$1
+    if [[ -f $karmah_file ]]; then
+        log-verbose karmah "loading karmah-file $karmah_file"
+        source $karmah_file
+        use-paths $karmah_file
+    else
+        log-verbose karmah "skipping non-existing karmah-file $karmah_file"
     fi
 }
