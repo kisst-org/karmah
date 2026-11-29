@@ -104,66 +104,32 @@ action::kube-backup() {
     done
 }
 
-action::kube-get() {
-    run-kubectl get $(kube-calc-resource kube-get) "${@}"
-}
-action::kube-describe() {
-    run-kubectl describe $(kube-calc-resource kube-describe) "${@}"
-}
-action::kube-events() {
-    run-kubectl events $(kube-calc-resource kube-events) "${@}"
-}
-
 action::kube-watch() {
-    local res="$(kube-calc-resource kube-watch pods,deploy,sts,cm,svc,ingress,pdb)"
-    run-verbose-cmd watch kubectl $(kubectl-options) get $res "${@}"
+    local res="$(calc-any-kube-resource pods,deploy,sts,cm,svc,ingress,pdb)";
+    run-verbose-cmd watch kubectl $(kubectl-options) get $res "${@}";
 }
-action::kube-watch-window() {
-   run-verbose-cmd kitten @ launch --type=window --keep-focus=yes --tab-title kube-watch --hold=no --copy-env --cwd current watch kubectl $(kubectl-options) get $(kube-calc-resource kube-watch pods,deploy,sts,cm,svc,ingress,pdb) "${@}"
-}
-action::kube-watch-close() {
-   run-verbose-cmd kitten @ close-window --match cmdline:watch
-}
-action::kube-exec() {
-    run-kubectl exec $(kube-calc-resource kube-exec) -- ${kube_exec_cmd:-ps aux}
-}
-action::kube-env() {
-    run-kubectl exec $(kube-calc-resource kube-exec) -- sh -c env
-}
-action::kube-uptime() {
-    run-kubectl exec $(kube-calc-resource kube-exec) -- uptime
-}
-action::kube-restart() {
-    run-kubectl rollout restart $(kube-calc-resource kube-restart)
-}
-action::kube-exec-it() {
-    run-kubectl exec -it $(kube-calc-resource kube-exec-it) "${@:--- sh}"
-}
-action::kube-log() {
-    run-kubectl logs $(kube-calc-resource kube-log) "${@}"
-}
-action::kube-log-follow() {
-    run-kubectl logs $(kube-calc-resource kube-log) "${@}" --follow
-}
-action::kube-es-sync() {
-    # see https://external-secrets.io/latest/introduction/faq/
-    run-kubectl annotate $(kube-calc-resource kube-es-sync) force-sync=$(date +%s) --overwrite  "${@}"
-}
-action::kube-pod-ip() {
-    run-kubectl get pods -o custom-columns='NAME:metadata.name,IP:status.podIP'
-}
-action::kube-pod-node() {
-    run-kubectl get pods -o custom-columns='NAME:metadata.name,IP:spec.nodeName'
-}
+action::kube-watch-window() { run-verbose-cmd kitten @ launch --type=window --keep-focus=yes --tab-title kube-watch --hold=no --copy-env --cwd current watch kubectl $(kubectl-options) get $(kube-calc-resource kube-watch pods,deploy,sts,cm,svc,ingress,pdb) "${@}"; }
+action::kube-watch-close()  { run-verbose-cmd kitten @ close-window --match cmdline:watch; }
+
+action::kube-get()        { run-kubectl get      $(kall-method calc-any-kube-resource); }
+action::kube-describe()   { run-kubectl describe $(kall-method calc-any-kube-resource); }
+action::kube-events()     { run-kubectl events   $(kall-method calc-any-kube-resource); }
+action::kube-es-sync()    { run-kubectl annotate $(kall-method calc-any-kube-resource es) force-sync=$(date +%s) --overwrite; }
+
+action::kube-exec()       { run-kubectl exec     $(kall-method calc-pod-kube-resource) -- ${kube_exec_cmd:-ps aux}; }
+action::kube-env()        { run-kubectl exec     $(kall-method calc-pod-kube-resource) -- sh -c env; }
+action::kube-uptime()     { run-kubectl exec     $(kall-method calc-pod-kube-resource) -- uptime; }
+action::kube-exec-it()    { run-kubectl exec -it $(kall-method calc-pod-kube-resource) -- sh; }
+action::kube-log()        { run-kubectl logs     $(kall-method calc-pod-kube-resource);}
+action::kube-log-follow() { run-kubectl logs     $(kall-method calc-pod-kube-resource) --follow;} # see https://external-secrets.io/latest/introduction/faq/
+
+action::kube-restart()    { run-kubectl rollout restart $(kall-method calc-workload-kube-resource); }
+action::kube-scale()      { run-kubectl scale           $(kall-method calc-workload-kube-resource) --replicas $(kube-calc-replicas);}
 
 
-action::kube-stern() {
-    run-verbose-cmd stern $(kubectl-options)  $(kube-calc-resource kube-stern) "${@}"
-}
-
-action::kube-scale() {
-    run-kubectl scale $(kube-calc-resource kube-scale) --replicas $(kube-calc-replicas)
-}
+action::kube-pod-ip()     { run-kubectl get pods -o custom-columns='NAME:metadata.name,IP:status.podIP';}
+action::kube-pod-node()   { run-kubectl get pods -o custom-columns='NAME:metadata.name,IP:spec.nodeName';}
+action::kube-stern()      { run-verbose-cmd stern $(kubectl-options)  $(kube-calc-resource kube-stern);}
 
 kube-calc-replicas() {
     if [[  $replicas == default ]]; then
@@ -172,15 +138,6 @@ kube-calc-replicas() {
         echo $replicas
     fi
 }
-
-kube-calc-resource-names() {
-    local result=${kube_resource_list:-all}
-    if [[ $result == all ]]; then
-        result=${kube_all_resources}
-    fi
-    echo ${result//,/ }
-}
-
 
 kube-calc-resource() {
     local kube_action=$1 defaults="${2:-}"
@@ -195,13 +152,13 @@ kube-calc-resource() {
 
 get-latest-pod-name() { run-kubectl get pods --sort-by .status.startTime -o name "$@"  | tail -1; }
 
-base::calc-resource-kube-log-follow() { kall-method calc-resource-kube-log $1; }
-base::calc-resource-kube-exec-it()    { kall-method calc-resource-kube-exec $1; }
-base::calc-resource-kube-watch()      { kall-method calc-resource-kube-get $1; }
-base::calc-resource-kube-describe()   { kall-method calc-resource-kube $1; }
-base::calc-resource-kube-events()     { kall-method calc-resource-kube $1; }
-base::calc-resource-kube-log()        { kall-method calc-resource-kube $1; }
-base::calc-resource-kube-exec()       { kall-method calc-resource-kube $1; }
-base::calc-resource-kube-get()        { kall-method calc-resource-kube $1; }
-base::calc-resource-kube-restart()    { kall-method calc-resource-kube $1; }
-base::calc-resource-kube() { echo pod,deployment,ingress; }
+base::calc-pod-kube-resource()      { echo $kube_resource; }
+base::calc-workload-kube-resource() { echo $kube_resource; }
+base::calc-any-kube-resource() {
+    local es=""; if ${kube_has_external_secrets:-true}; then es=",es"; fi
+    case ${kube_resource:-${1:-default}} in
+        default)  echo pod,deployment,sts,pdb${es};;
+        all)      echo pod,deployment,sts,pdb${es},cm,svc,secret;;
+        *)        echo $kube_resource;;
+    esac
+}

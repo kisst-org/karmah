@@ -21,6 +21,7 @@ init-parent-klass() {
 }
 
 kall-method() { kall-klass-method $current_klass "$@"; }
+kall-parent-method() { kall-klass-method ${klass_parent[$current_klass]} "$@"; }
 kall-klass-method() {
   local klass=$1 method=$2; shift 2
   local func=$(find-klass-method $klass $method)
