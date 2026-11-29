@@ -25,8 +25,6 @@ karmah::init-module() {
     default_action=render
     add-karmah-var "" karmah_klass name "defines extra vars and methods"
     add-karmah-var "" disable_target bool  "flag to signal that the target should be skipped"
-    declare-action "" init-karmah "load *.karmah init file(s) and run ::init-karmah function" \
-        set-vars:karmah_klass,disable_target:=false
     default_command=run-karmah-actions
     add-value-option "" only-if     func "run target only if a function returns true"
     add-value-option "" skip-if     func "skip target if a function returns true"
@@ -40,7 +38,7 @@ run-karmah-actions() {
     if [[ -e $target_path ]]; then
         log-trace karmah.var "clearing karmah-vars $karmah_var_list $local_vars"
         local $karmah_var_list $local_vars # TODO remove local vars
-        run-actions init-karmah
+        load-main-karmah-file
         local current_klass=${karmah_klass}
         log-verbose karmah "calling ${karmah_klass}::init-karmah"
         ${karmah_klass}::init-karmah
@@ -77,7 +75,7 @@ init-parent-karmah() {
 
 base::init-karmah() { log-verbose karmah "using base karmah_klass initializer"; }
 
-action::init-karmah() {
+load-main-karmah-file() {
     if [[ -f $target_path ]]; then
         karmah_file=$target_path
     elif [[ -d ${target_path:-} ]]; then
@@ -107,7 +105,6 @@ load-karmah-file() {
     use-paths ${karmah_dir}
     log-verbose karmah "loading $karmah_file"
     source ${karmah_file}
-    use-karmah-var karmah_klass
 }
 
 load-optional-karmah-file() {
