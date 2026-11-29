@@ -41,7 +41,6 @@ run-karmah-actions() {
         log-trace karmah.var "clearing karmah-vars $karmah_var_list $local_vars"
         local $karmah_var_list $local_vars # TODO remove local vars
         run-actions init-karmah
-        : ${karmah_klass:=${karmah_type:-}}
         local current_klass=${karmah_klass}
         log-verbose karmah "calling ${karmah_klass}::init-karmah"
         ${karmah_klass}::init-karmah
