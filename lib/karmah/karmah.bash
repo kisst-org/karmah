@@ -14,7 +14,6 @@ karmah-main() {
 
 karmah::declare-vars() {
     declare -g local_vars=""
-    declare -g default_karmah_klass
 }
 
 karmah::init-module() {
@@ -28,7 +27,6 @@ karmah::init-module() {
     add-karmah-var "" disable_target bool  "flag to signal that the target should be skipped"
     declare-action "" init-karmah "load *.karmah init file(s) and run ::init-karmah function" \
         set-vars:karmah_klass,disable_target:=false
-    log-verbose karmah "default_karmah_klass=${default_karmah_klass:-base}"
     default_command=run-karmah-actions
     add-value-option "" only-if     func "run target only if a function returns true"
     add-value-option "" skip-if     func "skip target if a function returns true"
