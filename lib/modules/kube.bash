@@ -3,7 +3,7 @@ kube::init-module() {
     add-karmah-var "" kube_cluster   name "The kubernetes cluster to be used"
     add-karmah-var "" kube_namespace ns   "The kube namespace"
     add-karmah-var r  kube_resource  res  "specify a resource"
-    use_karmah_vars=kube_cluster,kube_namespace,kube_resource
+    use_karmah_vars=kube_cluster,kube_namespace,kube_resource:=default
     add-option-fallback kube-namespace namespace ns
 
     # local action_params="..."
