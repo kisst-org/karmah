@@ -120,6 +120,12 @@ action::helm-upgrade() {
     else
         run-helm upgrade --install --create-namespace ${helm_atomic_wait}
     fi
+    local old_to_dir=${to_dir:-}
+    local to_dir="${deploy_dir:-deployed/manifests}"
+    if [[ $to_dir != $old_to_dir ]]; then
+        log-info helm "re-rendering to $to_dir"
+        run-action always:render
+    fi
 }
 
 action::helm-install() {
