@@ -17,8 +17,9 @@ kube::init-module() {
     declare-action kww  kube-watch-window "watch target resources every 2 seconds in a separate window"
     declare-action kwc  kube-watch-close  "closes the separate window for watching"
     declare-action kg   kube-get          "get a resource"
+    declare-action kgy  kube-get-yaml     "get a resource in yaml output"
     declare-action kbak kube-backup       "backup specified resources"
-    declare-action kdsc kube-describe     "describe a resource"
+    declare-action kds  kube-describe     "describe a resource"
     declare-action kev  kube-events       "show the events of a resource"
     declare-action kes  kube-es-sync      "sync external secrets"
     declare-action kup  kube-uptime       "run the uptime commando on a pod"
@@ -112,6 +113,7 @@ action::kube-watch-window() { run-verbose-cmd kitten @ launch --type=window --ke
 action::kube-watch-close()  { run-verbose-cmd kitten @ close-window --match cmdline:watch; }
 
 action::kube-get()        { run-kubectl get      $(kall-method calc-any-kube-resource); }
+action::kube-get-yaml()   { run-kubectl get      $(kall-method calc-any-kube-resource) -o yaml; }
 action::kube-describe()   { run-kubectl describe $(kall-method calc-any-kube-resource); }
 action::kube-events()     { run-kubectl events   $(kall-method calc-any-kube-resource); }
 action::kube-es-sync()    { run-kubectl annotate $(kall-method calc-any-kube-resource es) force-sync=$(date +%s) --overwrite; }
