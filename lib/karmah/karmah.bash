@@ -22,10 +22,10 @@ karmah::init-module() {
     help_level=expert
     add-command run run-karmah-actions "" "run one or more actions for all targets (default command)"
     climah_prog=karmah
+    default_command=run-karmah-actions
     default_action=render
     add-karmah-var "" karmah_klass name "defines extra vars and methods"
     add-karmah-var "" disable_target bool  "flag to signal that the target should be skipped"
-    default_command=run-karmah-actions
     add-value-option "" only-if     func "run target only if a function returns true"
     add-value-option "" skip-if     func "skip target if a function returns true"
     add-help-topic karvar karmah-var "show all karmah-vars"
