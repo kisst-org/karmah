@@ -14,7 +14,7 @@ declare-karmah-var() {
     karmah_var_module[$name]=$module
     if [[ ! -z $short ]]; then
         short=-$short
-        argparse-add-short $short --$name
+        argparse-add-short $short --$opt_name
     fi
     add-help-item "$short" $name karmah-var:--${opt_name} "$arg" "$summary"
     karmah_var_list+=" $name"
