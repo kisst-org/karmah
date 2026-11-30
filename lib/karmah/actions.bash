@@ -66,7 +66,6 @@ strip-action-prefix() {
     local action=$1
     case $action in
         always:*) echo ${action#always:} ;;
-        single:*) echo ${action#single:} ;;
         *)        echo $action;;
     esac
 }
