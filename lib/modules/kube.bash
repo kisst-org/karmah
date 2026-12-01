@@ -108,11 +108,11 @@ action::kube-backup() {
 }
 
 action::kube-watch() {
-    run-verbose-cmd watch kubectl $(kubectl-options) get $(kube-calc-resource list)
+    run-verbose-cmd watch kubectl $(kubectl-options) get $(calc-kube-resource list)
 }
 action::kube-watch-window() {
     run-verbose-cmd kitten @ launch --type=window --keep-focus=yes --tab-title kube-watch --hold=no --copy-env --cwd current \
-      watch kubectl $(kubectl-options) get $(kube-calc-resource list);
+      watch kubectl $(kubectl-options) get $(calc-kube-resource list);
 }
 action::kube-watch-close()  { run-verbose-cmd kitten @ close-window --match cmdline:watch; }
 
@@ -122,7 +122,11 @@ action::kube-get-yaml()   { run-kubectl get      $(calc-kube-resource any) -o ya
 action::kube-describe()   { run-kubectl describe $(calc-kube-resource any); }
 action::kube-events()     { run-kubectl events   $(calc-kube-resource any); }
 action::kube-es-sync()    { run-kubectl annotate $(calc-kube-resource es) force-sync=$(date +%s) --overwrite; }
-action::kube-es-wait()    { run-kubectl wait     $(calc-kube-resource es) --for=condition=Ready; }
+action::kube-es-wait()    {
+    local es=$(calc-kube-resource es)
+    log-info kube "waiting for external secret $es to be Ready"
+    run-kubectl wait $es --for=condition=Ready;
+}
 
 action::kube-exec()       { run-kubectl exec     $(calc-kube-resource pod) -- ${kube_exec_cmd:-ps aux}; }
 action::kube-env()        { run-kubectl exec     $(calc-kube-resource pod) -- sh -c env; }
@@ -137,7 +141,7 @@ action::kube-scale()      { run-kubectl scale           $(calc-kube-resource wor
 
 action::kube-pod-ip()     { run-kubectl get pods -o custom-columns='NAME:metadata.name,IP:status.podIP';}
 action::kube-pod-node()   { run-kubectl get pods -o custom-columns='NAME:metadata.name,IP:spec.nodeName';}
-action::kube-stern()      { run-verbose-cmd stern $(kubectl-options)  $(kube-calc-resource kube-stern);}
+action::kube-stern()      { run-verbose-cmd stern $(kubectl-options)  $(calc-kube-resource kube-stern);}
 
 kube-calc-replicas() {
     if [[  $replicas == default ]]; then
@@ -145,17 +149,6 @@ kube-calc-replicas() {
     else
         echo $replicas
     fi
-}
-
-kube-calc-resource() {
-    local kube_action=$1 defaults="${2:-}"
-    local result=""
-    local resources=${kube_resource:-default}
-    local res; for res in ${resources//,/ }; do
-        result+=" $(kall-method calc-resource-${kube_action} $res)"
-    done
-    result=$(echo $result) # trim spaces
-    echo ${result// /,}
 }
 
 get-latest-pod-name() { run-kubectl get pods --sort-by .status.startTime -o name "$@"  | tail -1; }
