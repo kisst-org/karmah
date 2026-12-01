@@ -104,7 +104,14 @@ run-action() {
     local v; for v in ${action_karmah_vars[$action]}; do
         use-karmah-var $v
     done
-    action::$action $params
+
+    local method=$(find-klass-method $karmah_klass action::$action)
+    if [[ -z $method ]]; then
+        action::$action $params
+    else
+        log-debug karmah.action "using klass method $method instead of normal action"
+        $method $params
+    fi
 }
 
 run-actions() {
