@@ -16,12 +16,14 @@ kube::init-module() {
     help_level=expert
     declare-action kww  kube-watch-window "watch target resources every 2 seconds in a separate window"
     declare-action kwc  kube-watch-close  "closes the separate window for watching"
+    declare-action KED  kube-edit         "edit a resource"
     declare-action kg   kube-get          "get a resource"
     declare-action kgy  kube-get-yaml     "get a resource in yaml output"
     declare-action kbak kube-backup       "backup specified resources"
     declare-action kds  kube-describe     "describe a resource"
     declare-action kev  kube-events       "show the events of a resource"
     declare-action kes  kube-es-sync      "sync external secrets"
+    declare-action kesw kube-es-wait      "wait till external secret is synced"
     declare-action kup  kube-uptime       "run the uptime commando on a pod"
     declare-action kpip kube-pod-ip       "show pods with IP"
     declare-action kpn  kube-pod-node     "show pods with node"
@@ -114,11 +116,13 @@ action::kube-watch-window() {
 }
 action::kube-watch-close()  { run-verbose-cmd kitten @ close-window --match cmdline:watch; }
 
+action::kube-edit()       { run-kubectl edit     $(calc-kube-resource any); }
 action::kube-get()        { run-kubectl get      $(calc-kube-resource any); }
 action::kube-get-yaml()   { run-kubectl get      $(calc-kube-resource any) -o yaml; }
 action::kube-describe()   { run-kubectl describe $(calc-kube-resource any); }
 action::kube-events()     { run-kubectl events   $(calc-kube-resource any); }
 action::kube-es-sync()    { run-kubectl annotate $(calc-kube-resource es) force-sync=$(date +%s) --overwrite; }
+action::kube-es-wait()    { run-kubectl wait     $(calc-kube-resource es) --for=condition=Ready; }
 
 action::kube-exec()       { run-kubectl exec     $(calc-kube-resource pod) -- ${kube_exec_cmd:-ps aux}; }
 action::kube-env()        { run-kubectl exec     $(calc-kube-resource pod) -- sh -c env; }
