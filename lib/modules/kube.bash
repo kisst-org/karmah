@@ -155,9 +155,10 @@ get-latest-pod-name() { run-kubectl get pods --sort-by .status.startTime -o name
 
 calc-kube-resource() {
     local kind=$1 res=${kube_resource:-default} result=""
+    local resvar=${res//\//_}; resvar=${resvar//,/__} # replace / and , with _ for a varname
     log-debug kube "looking up kube resource $res for action $action"
     # first check simple var names that would typically be set in a *.karmah file
-    local varname; for varname in ${action//-/_}_resource_${res//\//_} kube_${res//\//_}_${kind}; do
+    local varname; for varname in ${action//-/_}_resource_${resvar} kube_${resvar}_${kind}; do
         if [[ -z $result ]]; then
             log-debug kube "checking var $varname"
             result=${result:-${!varname:-}}
