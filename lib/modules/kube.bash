@@ -106,27 +106,27 @@ action::kube-backup() {
 }
 
 action::kube-watch() {
-    local res="$(calc-any-kube-resource pods,deploy,sts,cm,svc,ingress,pdb)";
+    local res="$(calc-kube-resource list)";
     run-verbose-cmd watch kubectl $(kubectl-options) get $res "${@}";
 }
 action::kube-watch-window() { run-verbose-cmd kitten @ launch --type=window --keep-focus=yes --tab-title kube-watch --hold=no --copy-env --cwd current watch kubectl $(kubectl-options) get $(kube-calc-resource kube-watch pods,deploy,sts,cm,svc,ingress,pdb) "${@}"; }
 action::kube-watch-close()  { run-verbose-cmd kitten @ close-window --match cmdline:watch; }
 
-action::kube-get()        { run-kubectl get      $(kall-method calc-any-kube-resource); }
-action::kube-get-yaml()   { run-kubectl get      $(kall-method calc-any-kube-resource) -o yaml; }
-action::kube-describe()   { run-kubectl describe $(kall-method calc-any-kube-resource); }
-action::kube-events()     { run-kubectl events   $(kall-method calc-any-kube-resource); }
-action::kube-es-sync()    { run-kubectl annotate $(kall-method calc-any-kube-resource es) force-sync=$(date +%s) --overwrite; }
+action::kube-get()        { run-kubectl get      $(calc-kube-resource any); }
+action::kube-get-yaml()   { run-kubectl get      $(calc-kube-resource any) -o yaml; }
+action::kube-describe()   { run-kubectl describe $(calc-kube-resource any); }
+action::kube-events()     { run-kubectl events   $(calc-kube-resource any); }
+action::kube-es-sync()    { run-kubectl annotate $(calc-kube-resource any es) force-sync=$(date +%s) --overwrite; }
 
-action::kube-exec()       { run-kubectl exec     $(kall-method calc-pod-kube-resource) -- ${kube_exec_cmd:-ps aux}; }
-action::kube-env()        { run-kubectl exec     $(kall-method calc-pod-kube-resource) -- sh -c env; }
-action::kube-uptime()     { run-kubectl exec     $(kall-method calc-pod-kube-resource) -- uptime; }
-action::kube-exec-it()    { run-kubectl exec -it $(kall-method calc-pod-kube-resource) -- sh; }
-action::kube-log()        { run-kubectl logs     $(kall-method calc-pod-kube-resource);}
-action::kube-log-follow() { run-kubectl logs     $(kall-method calc-pod-kube-resource) --follow;} # see https://external-secrets.io/latest/introduction/faq/
+action::kube-exec()       { run-kubectl exec     $(calc-kube-resource pod) -- ${kube_exec_cmd:-ps aux}; }
+action::kube-env()        { run-kubectl exec     $(calc-kube-resource pod) -- sh -c env; }
+action::kube-uptime()     { run-kubectl exec     $(calc-kube-resource pod) -- uptime; }
+action::kube-exec-it()    { run-kubectl exec -it $(calc-kube-resource pod) -- sh; }
+action::kube-log()        { run-kubectl logs     $(calc-kube-resource pod);}
+action::kube-log-follow() { run-kubectl logs     $(calc-kube-resource pod) --follow;} # see https://external-secrets.io/latest/introduction/faq/
 
-action::kube-restart()    { run-kubectl rollout restart $(kall-method calc-workload-kube-resource); }
-action::kube-scale()      { run-kubectl scale           $(kall-method calc-workload-kube-resource) --replicas $(kube-calc-replicas);}
+action::kube-restart()    { run-kubectl rollout restart $(calc-kube-resource workload); }
+action::kube-scale()      { run-kubectl scale           $(calc-kube-resource workload) --replicas $(kube-calc-replicas);}
 
 
 action::kube-pod-ip()     { run-kubectl get pods -o custom-columns='NAME:metadata.name,IP:status.podIP';}
@@ -154,13 +154,18 @@ kube-calc-resource() {
 
 get-latest-pod-name() { run-kubectl get pods --sort-by .status.startTime -o name "$@"  | tail -1; }
 
-base::calc-pod-kube-resource()      { echo $kube_resource; }
-base::calc-workload-kube-resource() { echo $kube_resource; }
-base::calc-any-kube-resource() {
-    local es=""; if ${kube_has_external_secrets:-true}; then es=",es"; fi
-    case ${kube_resource:-${1:-default}} in
-        default)  echo pod,deployment,sts,pdb${es};;
-        all)      echo pod,deployment,sts,pdb${es},cm,svc,secret;;
-        *)        echo $kube_resource;;
-    esac
+calc-kube-resource() {
+    local kind=$1 res=${kube_resource:-default}
+    local varname; for varname in ${action//-/_}_resource_${res//\//_} kube_${res//\//_}_${kind}; do
+        log-info kube "XXX $varname"
+        if [[ ! -z ${!varname:-} ]]; then echo ${!varname}; return; fi
+    done
+    local name; for name in ${kind}/${res} $res; do
+        local result=$(kall-method calc-kube-resource $name)
+        log-info kube "YYYY $name $result"
+        if [[ ! -z $result ]]; then echo $result; return; fi
+    done
+    echo $res
 }
+
+base::calc-kube-resource() { echo $kube_resource; } # simple fallback
