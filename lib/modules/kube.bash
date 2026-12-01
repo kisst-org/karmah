@@ -106,17 +106,19 @@ action::kube-backup() {
 }
 
 action::kube-watch() {
-    local res="$(calc-kube-resource list)";
-    run-verbose-cmd watch kubectl $(kubectl-options) get $res "${@}";
+    run-verbose-cmd watch kubectl $(kubectl-options) get $(kube-calc-resource list)
 }
-action::kube-watch-window() { run-verbose-cmd kitten @ launch --type=window --keep-focus=yes --tab-title kube-watch --hold=no --copy-env --cwd current watch kubectl $(kubectl-options) get $(kube-calc-resource kube-watch pods,deploy,sts,cm,svc,ingress,pdb) "${@}"; }
+action::kube-watch-window() {
+    run-verbose-cmd kitten @ launch --type=window --keep-focus=yes --tab-title kube-watch --hold=no --copy-env --cwd current \
+      watch kubectl $(kubectl-options) get $(kube-calc-resource list);
+}
 action::kube-watch-close()  { run-verbose-cmd kitten @ close-window --match cmdline:watch; }
 
 action::kube-get()        { run-kubectl get      $(calc-kube-resource any); }
 action::kube-get-yaml()   { run-kubectl get      $(calc-kube-resource any) -o yaml; }
 action::kube-describe()   { run-kubectl describe $(calc-kube-resource any); }
 action::kube-events()     { run-kubectl events   $(calc-kube-resource any); }
-action::kube-es-sync()    { run-kubectl annotate $(calc-kube-resource any es) force-sync=$(date +%s) --overwrite; }
+action::kube-es-sync()    { run-kubectl annotate $(calc-kube-resource es) force-sync=$(date +%s) --overwrite; }
 
 action::kube-exec()       { run-kubectl exec     $(calc-kube-resource pod) -- ${kube_exec_cmd:-ps aux}; }
 action::kube-env()        { run-kubectl exec     $(calc-kube-resource pod) -- sh -c env; }
@@ -155,17 +157,36 @@ kube-calc-resource() {
 get-latest-pod-name() { run-kubectl get pods --sort-by .status.startTime -o name "$@"  | tail -1; }
 
 calc-kube-resource() {
-    local kind=$1 res=${kube_resource:-default}
+    local kind=$1 res=${kube_resource:-default} result=""
+    log-debug kube "looking up kube resource $res for action $action"
+    # first check simple var names that would typically be set in a *.karmah file
     local varname; for varname in ${action//-/_}_resource_${res//\//_} kube_${res//\//_}_${kind}; do
-        log-info kube "XXX $varname"
-        if [[ ! -z ${!varname:-} ]]; then echo ${!varname}; return; fi
+        if [[ -z $result ]]; then
+            log-debug kube "checking var $varname"
+            result=${result:-${!varname:-}}
+        fi
     done
+    # next check a method of a karmah_klass
     local name; for name in ${kind}/${res} $res; do
-        local result=$(kall-method calc-kube-resource $name)
-        log-info kube "YYYY $name $result"
-        if [[ ! -z $result ]]; then echo $result; return; fi
+        if [[ -z $result ]]; then
+            log-debug kube "checking calc-kube-resource method with $name"
+            result=${result:-$(kall-method calc-kube-resource $name)}
+        fi
     done
-    echo $res
+    # finally just use the resource as provided
+    result=${result:-$res}
+    log-debug kube "found kube resource $result"
+    # special latest-pod mechanism
+    if [[ $result == latest-pod:* ]]; then
+        local selector=${result/latest-pod:/}
+        if [[ -z $selector ]]; then
+            get-latest-pod-name
+        else
+            get-latest-pod-name --selector=$selector
+        fi
+    else
+        echo $result
+    fi
 }
 
-base::calc-kube-resource() { echo $kube_resource; } # simple fallback
+base::calc-kube-resource() { echo $kube_resource; } # simple fallback, if karmah-klass has no method
