@@ -5,18 +5,19 @@ actions::declare-vars() {
     declare -gA action_module=()
     declare -gA action_uses_unknown_args=()
     declare -gA action_karmah_vars=()
+    declare -gA action_param_name=()
+    declare -gA action_param_value=()
 }
 
 actions::init-module() {
     add-help-topic act action "show available actions"
     append-argparse-func parse-if-action
     help_level=expert
-    local action_params=...
-    declare-action dpav debug-print-action-var "print a variable declaration for debugging purposes"
+    action_param=var declare-action dpav debug-print-action-var "print a variable declaration for debugging purposes"
     add-flag-option P skip-pre-actions  "do not execute any pre-actions"
 }
 
-action::debug-print-action-var() { command::debug-print-var "$@"; }
+action::debug-print-action-var() { command::debug-print-var "$1"; }
 
 add-action-karmah-vars() { local act=$1; shift; add-karmah-vars-for-actions "$*" $act; }
 set-action-karmah-vars() { local act=$1; shift; set-karmah-vars-for-actions "$*" $act; }
@@ -56,10 +57,10 @@ declare-action() {
     fi
     if [[ ! -z $short ]]; then argparse-add-short $short $name; fi
     action_module[$name]=$module
-    if [[ ! -z ${action_params:-} ]]; then
-        action_uses_unknown_args[$name]=true
+    if [[ ! -z ${action_param:-} ]]; then
+        action_param_name[$name]=${action_param}
     fi
-    add-help-item "$short" $name action:$name "${action_params:-}" "$summary"
+    add-help-item "$short" $name action:$name "${action_param:-}" "$summary"
 }
 
 strip-action-prefix() {
@@ -75,6 +76,14 @@ parse-if-action() {
     if [[ ! -z ${action_module[$action]:-} ]]; then
         action_list+=" $1" # keep the prefix
         argparse_parse_count=1
+        if [[ ! -z ${action_param_name[$action]:-} ]]; then
+            if [[ $# -lt 2 ]]; then
+                log-error action "expected a parameter ${action_param_name[$action]} for action $action"
+            else
+                argparse_parse_count=2
+                action_param_value[$action]=$2
+            fi
+        fi
         if ${action_uses_unknown_args[$action]:-false}; then
             ignore_unknown_args=true
         fi
@@ -94,9 +103,8 @@ run-action() {
     action_already_run[$action]=true
 
     local module=${action_module[$action]:-} # This can be used in actions
-    local params=""
-    if ${action_uses_unknown_args[$action]:-false}; then
-        params="$argparse_unknown_args $argparse_remaining_args"
+    local params=${action_param_value[$action]:-}
+    if [[ ! -z ${params} ]]; then
         log-verbose karmah.action "running $action for ${target_name:-$target_path} with params $params"
     else
         log-verbose karmah.action "running $action for ${target_name:-$target_path}"

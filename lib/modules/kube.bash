@@ -6,7 +6,6 @@ kube::init-module() {
     use_karmah_vars=kube_cluster,kube_namespace,kube_resource:=default
     add-option-fallback kube-namespace namespace ns
 
-    # local action_params="..."
     declare-action kw   kube-watch        "watch target resources every 2 seconds"
     declare-action kl   kube-log          "show logging of a pod"
     declare-action klf  kube-log-follow   "follow logging of a pod"

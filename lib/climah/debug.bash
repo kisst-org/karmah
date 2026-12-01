@@ -3,7 +3,6 @@ debug::init-module() {
     append-argparse-func parse-if-debug-option
     help_level=expert
     # TODO add as normal options for help???
-    local action_params=...
     add-command dpv debug-print-var "" "print a var"
 }
 
