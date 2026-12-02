@@ -3,7 +3,6 @@ options::declare-vars() {
     declare -gA option_func=()
     declare -gA option_fallback=()
     declare -gA option_value=()
-    declare -gA option_name_func=()
 }
 
 options::init-module() {
@@ -40,10 +39,6 @@ get-option-value() {
 set-option-value() {
     local name=$1 value="$2"
     log-verbose option "setting option $name to \"$value\""
-    local name_func=${option_name_func[$name]:-}
-    if [[ ! -z $name_func ]]; then
-        name=$($name_func $name)
-    fi
     option_value[$name]="$value"
 }
 
@@ -70,8 +65,6 @@ parse-if-option() {
     if [[ -z  $arg ]]; then return 0; fi  # ignore -- option
 
     local option_name=${arg/=*/}
-    option_name=${option_name/:*/}
-    local option_postfix=${arg/*:/}
     local func=${option_func[$option_name]:-}
     if [[ -z $func ]]; then return 0; fi   # not a known option
     argparse_parse_count=1 # options that need more argyments can set this
