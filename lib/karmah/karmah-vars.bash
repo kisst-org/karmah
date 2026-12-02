@@ -19,17 +19,26 @@ declare-karmah-var() {
     add-help-item "$short" $name karmah-var:--${opt_name} "$arg" "$summary"
     karmah_var_list+=" $name"
     option_func[$opt_name]=parse-value-option
+    option_name_func[$opt_name]=add-action-id-prefix
+}
+add-action-id-prefix() {
+    local id=${option_postfix/*:/}
+    if [[ $id == $1 ]]; then
+        id=$current_parsed_action_id
+    fi
+    echo action::${id}:$1;
 }
 
 use-karmah-var() {
     local vardef="$1" default="${2:-}"
     local varname=${vardef/:=*/}
+    local action=${action_id//^*/}
     if [[ -z ${karmah_var_module[$varname]:-} ]]; then
         log-error karmah "code refers to unknown karmah-var $varname"
         exit 1
     fi
     local default_varname=default_$varname
-    local optval=$(get-option-value ${varname//_/-})
+    local optval=$(get-option-value action::$action_id:${varname//_/-})
     if [[ ! -z ${optval} ]]; then
         value="${optval}"
     elif [[ ! -z $(get-karmah-var-from-env $varname) ]]; then

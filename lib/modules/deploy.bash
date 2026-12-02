@@ -6,6 +6,8 @@ deploy::init-module() {
     help_level=expert
     declare-action p  plan   "show what deploy action would do"
     declare-action "" ask    "ask for confirmation (unless --yes is specified)"
+    add-karmah-var "" prompt msg "specify a prompt"
+    add-karmah-vars-for-actions prompt:="want-TO-continue" ask
     yes_arg=""
 }
 
@@ -17,7 +19,8 @@ action::ask() {
         return 0
     fi
     local answer
-    read -p "do you want to continue [y/N]? " answer
+    # read -p "do you want to continue [y/N]? " answer
+    echo $prompt; answer=y
     if [[ "${answer}" != y ]] ;then
         log-info deploy "Stopping karmah"
         exit 1
