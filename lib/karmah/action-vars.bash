@@ -31,6 +31,14 @@ use-action-vars() {
 }
 # set-action-var-default   prompt "do you want to continue, yes or no?"
 
+# TODO: migration function, can  be removed if all users are migrated
+use-karmah-var() { :; }
+add-karmah-var() {
+    # no action is passed so in old code this must be directly after declare-action
+    local short=$1 vdef=$2 arg=$3 summ=$4
+    add-action-var - $vdef $arg $short $summ
+}
+
 add-action-var() {
     local act=$1 vdef=$2 arg=$3 shorts=$4 summary="${5:-}"
     local varname="$vdef"
