@@ -5,12 +5,11 @@ git::init-module() {
     declare-action gd git-diff     "shows the changes to source and rendered manifests with git"
     declare-action ga git-add      "adds the changes to source and rendered manifests to git, for committing" \
         set-vars:git_used_paths:=,git_changed_paths:=
-    declare-action gc git-commit   "commits the changes to source and rendered manifests to git" \
-        set-vars:git_commit_message
+    declare-action gc git-commit   "commits the changes to source and rendered manifests to git"
+      add-action-var  m   message            msg   "set message to use with git commit"
     declare-action gr git-restore  "restores the changed files (source and rendered manifests)" \
         set-vars:git_changed_paths
     declare-action "" git-pull     "pull the latest version of the repo"
-    add-value-option m   message            msg   "set message to use with git commit"
     add-flag-option  Q   git-quiet-diff           "do not show the output of diff"
     add-flag-option  U   git-add-used-paths       "add (and thus commit) any paths that might have been used, next to changed paths"
     prepare-action-var   ""  git_used_paths     path  "a list of paths that were used, and might need to be committed"
@@ -99,7 +98,7 @@ action::git-status() {
 action::git-commit() {
     run-pre-actions git-add
     local tmp=$(get-option-value tmp false)
-    local message=$(get-option-value message)
+    # local message=$(get-option-value message)
     if $tmp; then
         log-info git "skipping git-commit because --tmp specified"
         return

@@ -55,7 +55,6 @@ parse-if-action-var-option() {
     local arg=${1#--}
     if [[ $arg == $1 ]]; then return 0; fi  # not an argument starting with -
     local option_name=${arg/=*/}
-    # --kube-get:ns --ns --namespace -kg:n? -n
     local set_global_scope=false set_action_scope=false set_actid_scope=true
     local act_id=${option_name/:*/}
     if [[ $act_id == $option_name ]]; then # no --opt:...
@@ -73,9 +72,7 @@ parse-if-action-var-option() {
         varname=${action_option_vars[:$option_name]:-}
         set_actid_scope=false
         set_action_scope=false
-        log-info action.var "alternative vars for option $1: $varname"
     fi
-    # echo XXX $action:$option_name result=$varname
     if [[ -z $varname ]]; then return; fi
     local value=${arg/*=/}
     argparse_parse_count=1
@@ -84,9 +81,9 @@ parse-if-action-var-option() {
         argparse_parse_count=2
     fi
     local v; for v in $varname; do
-        echo setting v:$v=$value XXX
+        echo XXX setting v:$v=$value
         action_var_value[$act_id:$v]="$value"
-        if $set_actid_scope;  then action_var_value[$action:$v]="$value"; fi
+        if $set_actid_scope;  then action_var_value[$act_id:$v]="$value"; fi
         if $set_action_scope; then action_var_value[$action:$v]="$value"; fi
         if $set_global_scope; then action_var_value[:$v]="$value"; fi
     done
