@@ -20,13 +20,14 @@ prepare-action-var() {
 }
 
 use-action-vars() {
+    local action=$1; shift
     local vdef; for vdef in ${*/,/ }; do
         local varname=${v/+/}
         varname=${varname/=*}
         local shorts=${action_var_short_options[$varname]}
         local arg="${action_var_arg[$varname]}"
         local summary="${action_var_summary[$varname]}"
-        add-action-var "$shorts" "$vdef"
+        add-action-var $action "$vdef" "$arg" $shorts "$summary"
     done
 }
 # set-action-var-default   prompt "do you want to continue, yes or no?"
