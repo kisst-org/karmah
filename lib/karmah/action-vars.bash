@@ -42,17 +42,13 @@ add-action-var() {
         varname=${vdef/=*/}
         action_var_value[$act::default:$varname]="${vdef/*=/}"
     fi
-    # TODO, a var can be addedmany times
+    # TODO, a var can be added many times
     # action_vars[$act]+=$(iif-unique-in-list $varname ${action_vars[$act]:-})
     action_vars[$act]+=" $varname"
     local opt_name=${varname//_/-}
     local opt; for opt in $opt_name ${shorts/,/ }; do
-        local o; for o in $opt $shorts; do
-            action_option_vars[$act:$o]="$varname"
-            action_option_vars[:$]+=" $varname"
-            echo XXX action_option_vars[$act:$o]="$varname"
-            echo XXX action_option_vars[:$]+=" $varname"
-        done
+        action_option_vars[$act:$opt]="$varname"
+        action_option_vars[:$opt]+=" $varname"
     done
     # add-help-item "" --$opt_name $name action-var:--${opt_name} "$arg" "$summary"
 }
@@ -64,26 +60,29 @@ parse-if-action-var-option() {
     local value=${arg/*=/}
     local option_name=${option/*:/}
     local act_id=${option/:*/}
-    local prefix
+    local varnames prefix act action
     if [[ $act_id == $option ]]; then
-        # set global  --act:opt
+        # --opt
+        varnames=${action_option_vars[:$option_name]:-}
         prefix=""
     else
-        action=${act_id/^*/}
-        if [[ $act_id == $action ]]; then
+        act=${act_id/^*/}
+        action=${argparse_short_map[$act]:-$act}
+        varnames=${action_option_vars[$action:$option_name]:-}
+        if [[ $act_id == $act ]]; then
+            # --act:opt
             prefix=$action
         else
-            prefix=$act_id
+            # --act^id:opt
+            prefix=$action^${act_id/*^/}
         fi
     fi
-    local varnames=${action_option_vars[:$option_name]:-}
     if [[ -z $varnames ]]; then return; fi
     argparse_parse_count=1
     if [[ $value == $arg ]]; then
         value=$2
         argparse_parse_count=2
     fi
-    declare -p action_option_vars
     local v; for v in $varnames; do
         action_var_value[$prefix:$v]="$value"
     done

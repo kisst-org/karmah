@@ -66,7 +66,9 @@ declare-action() {
         prepare-action-vars-for-actions "${use_karmah_vars:-declared-module-vars}" $name
         prepare-action-vars-for-actions "${vars#add-vars:}" $name
     fi
-    if [[ ! -z $short ]]; then argparse-add-short $short $name; fi
+    if [[ ! -z $short ]]; then
+        argparse-add-short $short $name
+    fi
     action_module[$name]=$module
     if [[ ! -z ${action_param:-} ]]; then
         action_param_name[$name]=${action_param}
