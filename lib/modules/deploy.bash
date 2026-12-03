@@ -8,6 +8,7 @@ deploy::init-module() {
     declare-action "" ask    "ask for confirmation (unless --yes is specified)"
     prepare-action-var "" prompt msg "specify a prompt"
     prepare-action-vars-for-actions prompt:="want-TO-continue" ask
+    add-action-var p prompt msg "prompt to show"
     yes_arg=""
 }
 
