@@ -11,12 +11,15 @@ kube-secret::init-module() {
     prepare-action-var "" secret_name  "name"  "the name of a kubernetes secret to be used"
     prepare-action-var "" secret_field "field" "the name of the field in a kubernetes secret to be used"
     prepare-action-var "" secret_value "value" "a secret value which is generated, read, stored or printed"
+
+    use-action-vars kube-secret-manifest   secret_name,secret_value,secret_field
+    use-action-vars kube-secret-get        secret_name,secret_field
+    use-action-vars kube-secret-delete     secret_name
+    use-action-vars kube-secret-save-files secret_name
+    use-action-vars kube-secret-print-yaml secret_name
 }
 
 kube-secret-manifest() {
-    use-karmah-var secret_name
-    use-karmah-var secret_value
-    use-karmah-var secret_field
     cat <<EOF
 apiVersion: v1
 data:
@@ -36,14 +39,11 @@ action::kube-secret-update() {
 }
 
 action::kube-secret-get() {
-    use-karmah-var secret_name
-    use-karmah-var secret_field
     # TODO: use function that handles dry-run
     local val=$(run-kubectl get secrets  ${secret_name} -o jsonpath="{.data.${secret_field}}")
     secret_value=$(echo -n $val| base64 -d)
 }
 action::kube-secret-delete() {
-    use-karmah-var secret_name
     run-kubectl $(kubectl-options) delete secret ${secret_name}
 }
 
@@ -52,7 +52,6 @@ action::kube-secret-diff()     { kube-secret-manifest | kubectl $(kubectl-option
 action::kube-secret-manifest() { kube-secret-manifest; }
 
 action::kube-secret-save-files() {
-    use-karmah-var secret_name
     local dir="${to_dir:-tmp}"
     log-info kube-secret "getting file(s) from secret $secret_name to directory $dir"
     local data=$(run-kubectl get secret $secret_name -o yaml | yq .data)
