@@ -62,8 +62,6 @@ parse-if-action-var-option() {
         option_name=${option_name/*:/}
     fi
     local action=${act_id/^*/}
-    declare -p action_option_var # XXX
-    echo YYY a=$action  opt=$option_name
     local varname=${action_option_var[$action:$option_name]:-}
     if [[ -z $varname ]]; then return; fi
     local value=${arg/*=/}
@@ -73,8 +71,8 @@ parse-if-action-var-option() {
         argparse_parse_count=2
     fi
     action_var_value[$act_id:$varname]="$value"
-    action_var_value[$action:$varname]="$value"
-    action_var_value[:$varname]="$value"
+    # XXX action_var_value[$action:$varname]="$value"
+    # XXX action_var_value[:$varname]="$value"
 }
 
 set-action-var-value() {

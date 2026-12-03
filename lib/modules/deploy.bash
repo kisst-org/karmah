@@ -21,7 +21,7 @@ action::ask() {
     fi
     local answer
     # read -p "do you want to continue [y/N]? " answer
-    echo XXX ${prompt:-no prompt}; answer=y
+    echo PROMPT=${prompt:-no prompt}; answer=y # XXX
     if [[ "${answer}" != y ]] ;then
         log-info deploy "Stopping karmah"
         exit 1
