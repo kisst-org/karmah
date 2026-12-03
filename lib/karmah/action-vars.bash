@@ -54,7 +54,11 @@ add-action-var() {
 }
 
 parse-if-action-var-option() {
-    local arg=${1#--}
+    local arg=${1#-}
+    if [[ ${#arg} > 1 ]]; then
+        arg=${arg#-}
+        if [[ $1 != --$arg ]]; then return; fi
+    fi
     if [[ $arg == $1 ]]; then return 0; fi  # not an argument starting with -
     local option=${arg/=*/}
     local value=${arg/*=/}
