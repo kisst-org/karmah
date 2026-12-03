@@ -6,7 +6,7 @@ git::init-module() {
     declare-action ga git-add      "adds the changes to source and rendered manifests to git, for committing" \
         set-vars:git_used_paths:=,git_changed_paths:=
     declare-action gc git-commit   "commits the changes to source and rendered manifests to git"
-      add-action-var  m   message            msg   "set message to use with git commit"
+      add-action-var - message msg m  "set message to use with git commit"
     declare-action gr git-restore  "restores the changed files (source and rendered manifests)" \
         set-vars:git_changed_paths
     declare-action "" git-pull     "pull the latest version of the repo"

@@ -4,7 +4,7 @@ kube::init-module() {
     prepare-action-var "" kube_namespace ns   "The kube namespace"
     prepare-action-var r  kube_resource  res  "specify a resource"
     use_karmah_vars=kube_cluster,kube_namespace,kube_resource:=default
-    add-option-fallback kube-namespace namespace ns
+    # add-option-fallback kube-namespace namespace ns
 
     declare-action kw   kube-watch        "watch target resources every 2 seconds"
     declare-action kl   kube-log          "show logging of a pod"
@@ -26,7 +26,7 @@ kube::init-module() {
     declare-action kup  kube-uptime       "run the uptime commando on a pod"
     declare-action kpip kube-pod-ip       "show pods with IP"
     declare-action kpn  kube-pod-node     "show pods with node"
-    action_uses_unknown_args[kubectl]=true
+    # action_uses_unknown_args[kubectl]=true
     declare-action k   kubectl            "generic kubectl in the right cluster and namespace of all targets"
     #declare-action ks  kube-status    "show status of relevant resources"
     declare-action ke  kube-exec          "execute a command on a pod of a resource"
@@ -35,11 +35,8 @@ kube::init-module() {
     declare-action kgm kube-get-manifests "get current manifests from cluster to --to <path> (default) deployed/manifests"
 
     add-flag-option A all-namespaces  "search all namespaces"
-    prepare-action-var R replicas nr  "specify number of replicas"
-    prepare-action-vars-for-actions replicas kube-scale
-
-    prepare-action-var "" kube_exec_cmd cmd "command to run with kube-exec"
-    prepare-action-vars-for-actions kube_exec_cmd kube-exec
+    add-action-var kube-scale replicas nr R "specify number of replicas"
+    add-action-var kube-exec kube_exec_cmd cmd "" "command to run with kube-exec"
     # prepare-action-vars-for-actions resource kube-watch,kube-watch-window,kube-es-sync # TODO: almost all actions????
 }
 

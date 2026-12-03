@@ -20,7 +20,7 @@ actions::init-module() {
     add-flag-option P skip-pre-actions  "do not execute any pre-actions"
 
     declare-action e echo "" "echo an arbitry message"
-    add-action-var m,msg message=no-msg txt "the text to be echoed"
+    add-action-var - message=default-echo-message txt m,msg  "the text to be echoed"
 }
 
 action::debug-print-action-var() { command::debug-print-var "$1"; }

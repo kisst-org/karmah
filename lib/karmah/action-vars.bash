@@ -32,8 +32,12 @@ use-action-vars() {
 # set-action-var-default   prompt "do you want to continue, yes or no?"
 
 add-action-var() {
-    local shorts=$1 vdef=$2 arg=$3 summary="${4:-}"
-    local act=$last_added_action varname="$vdef"
+    local act=$1 vdef=$2 arg=$3 shorts=$4 summary="${5:-}"
+    local varname="$vdef"
+    if [[ -z $act || $act == - ]]; then
+        act=$last_added_action
+    fi
+    varname=$vdef
     # check for special case +var (mandatory) and var=default_value
     if [[ $vdef == +* ]]; then
         varname=${vdef/+/}
