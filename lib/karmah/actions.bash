@@ -19,9 +19,16 @@ actions::init-module() {
     help_level=expert
     action_param=var declare-action dpav debug-print-action-var "print a variable declaration for debugging purposes"
     add-flag-option P skip-pre-actions  "do not execute any pre-actions"
+
+    declare-action e echo "" "echo an arbitry message"
+    add-action-var m,msg message=no-msg txt "the text to be echoed"
 }
 
 action::debug-print-action-var() { command::debug-print-var "$1"; }
+action::echo() {
+    echo $message
+    action_already_run[echo]=false # will be asked again if ask is run multiple times
+}
 
 add-action-karmah-vars() { local act=$1; shift; prepare-action-vars-for-actions "$*" $act; }
 set-action-karmah-vars() { local act=$1; shift; set-karmah-vars-for-actions "$*" $act; }
