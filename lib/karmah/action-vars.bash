@@ -47,8 +47,12 @@ add-action-var() {
     action_vars[$act]+=" $varname"
     local opt_name=${varname//_/-}
     local opt; for opt in $opt_name ${shorts/,/ }; do
-        action_option_vars[$act:$opt]="$varname"
-        action_option_vars[:$opt]+=" $varname"
+        local o; for o in $opt $shorts; do
+            action_option_vars[$act:$o]="$varname"
+            action_option_vars[:$]+=" $varname"
+            echo XXX action_option_vars[$act:$o]="$varname"
+            echo XXX action_option_vars[:$]+=" $varname"
+        done
     done
     # add-help-item "" --$opt_name $name action-var:--${opt_name} "$arg" "$summary"
 }
@@ -79,9 +83,8 @@ parse-if-action-var-option() {
         value=$2
         argparse_parse_count=2
     fi
-    # declare -p action_option_vars
+    declare -p action_option_vars
     local v; for v in $varnames; do
-        # echo XXX setting $prefix:$v=$value
         action_var_value[$prefix:$v]="$value"
     done
 }
