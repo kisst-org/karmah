@@ -15,6 +15,7 @@ actions::declare-vars() {
 actions::init-module() {
     add-help-topic act action "show available actions"
     append-argparse-func parse-if-action
+    append-argparse-func parse-if-action-var-option
     help_level=expert
     action_param=var declare-action dpav debug-print-action-var "print a variable declaration for debugging purposes"
     add-flag-option P skip-pre-actions  "do not execute any pre-actions"
@@ -22,9 +23,9 @@ actions::init-module() {
 
 action::debug-print-action-var() { command::debug-print-var "$1"; }
 
-add-action-karmah-vars() { local act=$1; shift; add-karmah-vars-for-actions "$*" $act; }
+add-action-karmah-vars() { local act=$1; shift; prepare-action-vars-for-actions "$*" $act; }
 set-action-karmah-vars() { local act=$1; shift; set-karmah-vars-for-actions "$*" $act; }
-add-karmah-vars-for-actions() {
+prepare-action-vars-for-actions() {
     local vars=$1 actions=$2
     if [[ $vars == "declared-module-vars" ]]; then
         vars=""
@@ -47,6 +48,7 @@ set-karmah-vars-for-actions() {
 
 declare-action() {
     local short=$1 name=$2 summary="$3" vars="${4:-}"
+    last_added_action=$name
     log-trace karmah.action "adding action: ${@}"
     if ! $(function-exists action::$name) ; then
         log-error karmah.action "adding action $name without function action::$name in module $module"
@@ -55,8 +57,8 @@ declare-action() {
     if [[ $vars == set-vars:* ]]; then
         set-karmah-vars-for-actions "${vars#set-vars:}" $name
     else
-        add-karmah-vars-for-actions "${use_karmah_vars:-declared-module-vars}" $name
-        add-karmah-vars-for-actions "${vars#add-vars:}" $name
+        prepare-action-vars-for-actions "${use_karmah_vars:-declared-module-vars}" $name
+        prepare-action-vars-for-actions "${vars#add-vars:}" $name
     fi
     if [[ ! -z $short ]]; then argparse-add-short $short $name; fi
     action_module[$name]=$module
@@ -64,6 +66,7 @@ declare-action() {
         action_param_name[$name]=${action_param}
     fi
     add-help-item "$short" $name action:$name "${action_param:-}" "$summary"
+    use-action-vars ${use_action_vars:-}
 }
 
 strip-action-prefix() {
@@ -122,10 +125,9 @@ run-action() {
     else
         log-verbose karmah.action "running $action for ${target_name:-$target_path}"
     fi
-    local v; for v in ${action_karmah_vars[$action]}; do
-        # echo XXX $v ${action_karmah_vars[$action]};
-        local ${v/:=*/}
-        use-karmah-var $v
+    local v; for v in ${action_vars[$action]:-}; do
+        local $v
+        set-action-var-value $v
     done
     local method=$(find-klass-method $karmah_klass action::$action)
     if [[ -z $method ]]; then

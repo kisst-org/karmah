@@ -29,6 +29,7 @@ argparse-parse-funcs() {
     for func in ${argparse_parse_funcs[@]}; do
         $func "$@"
         if [[ $argparse_parse_count > 0 ]]; then
+            log-debug argparse "succesfully parsed $argparse_parse_count arguments with $func of $*"
             return
         fi
     done
@@ -46,6 +47,7 @@ argparse-parse-arguments() {
         arg=${argparse_short_map[$1]:-$1}
         shift
         local argparse_parse_count=0 argparse_understood_arg=false
+        log-trace argparse "parsing $arg"
         argparse-parse-funcs "$arg" "$@"
         if [[ "$argparse_parse_count" > 0 ]]; then
             argparse_parsed_args+=" $arg"

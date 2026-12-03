@@ -13,9 +13,9 @@ git::init-module() {
     add-value-option m   message            msg   "set message to use with git commit"
     add-flag-option  Q   git-quiet-diff           "do not show the output of diff"
     add-flag-option  U   git-add-used-paths       "add (and thus commit) any paths that might have been used, next to changed paths"
-    add-karmah-var   ""  git_used_paths     path  "a list of paths that were used, and might need to be committed"
-    add-karmah-var   ""  git_changed_paths  path  "a list of paths that were changed, and might need to be committed"
-    add-karmah-var   ""  git_commit_message msg   "the message for a git commit, often automatically filled"
+    prepare-action-var   ""  git_used_paths     path  "a list of paths that were used, and might need to be committed"
+    prepare-action-var   ""  git_changed_paths  path  "a list of paths that were changed, and might need to be committed"
+    prepare-action-var   ""  git_commit_message msg   "the message for a git commit, often automatically filled"
 }
 change-paths() {
     local p; for p in "$@"; do

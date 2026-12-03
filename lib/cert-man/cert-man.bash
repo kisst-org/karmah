@@ -1,8 +1,8 @@
 cert-man::init-module() {
     add-module-summary "actions to work with cert-manager cli cmctl"
 
-    add-karmah-var "" cert_name   name "the name of a certificate"
-    add-karmah-var "" cert_secret name "the name where the secret is stored"
+    prepare-action-var "" cert_name   name "the name of a certificate"
+    prepare-action-var "" cert_secret name "the name where the secret is stored"
 
     declare-action cis cmctl-inspect-secret "inspect (show) the details of a certificate stored in a secret"
     declare-action cr  cmctl-renew          "renew a certificate"

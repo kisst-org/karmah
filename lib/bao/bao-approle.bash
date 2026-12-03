@@ -21,10 +21,10 @@ bao-approle::init-module() {
        bao_policy_path
 
 
-    add-karmah-var a  accessor  uid "bao secret-id/token accessor"
-    add-karmah-var "" secret_id uid "bao secret-id"
-    add-karmah-var "" bao_policy_name name "bao policy name"
-    add-karmah-var "" bao_policy_path path "bao policy path"
+    prepare-action-var a  accessor  uid "bao secret-id/token accessor"
+    prepare-action-var "" secret_id uid "bao secret-id"
+    prepare-action-var "" bao_policy_name name "bao policy name"
+    prepare-action-var "" bao_policy_path path "bao policy path"
 }
 
 #######################

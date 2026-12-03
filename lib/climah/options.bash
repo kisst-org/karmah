@@ -13,7 +13,7 @@ add-option-fallback() {
     local opt=$1; shift
     local fb; for fb in ${*//,/ }; do
         option_fallback[$opt]+=" $fb"
-        option_func[$fb]=${option_func[$opt]}
+        option_func[$fb]=${option_func[$opt]:-}
     done
 }
 
@@ -67,7 +67,7 @@ parse-if-option() {
     local option_name=${arg/=*/}
     local func=${option_func[$option_name]:-}
     if [[ -z $func ]]; then return 0; fi   # not a known option
-    argparse_parse_count=1 # options that need more argyments can set this
+    argparse_parse_count=1 # options that need more arguments can set this
     $func "$@"
 }
 

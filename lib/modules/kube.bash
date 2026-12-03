@@ -1,8 +1,8 @@
 kube::init-module() {
     add-module-summary "helper actions to work with kubernetes"
-    add-karmah-var "" kube_cluster   name "The kubernetes cluster to be used"
-    add-karmah-var "" kube_namespace ns   "The kube namespace"
-    add-karmah-var r  kube_resource  res  "specify a resource"
+    prepare-action-var "" kube_cluster   name "The kubernetes cluster to be used"
+    prepare-action-var "" kube_namespace ns   "The kube namespace"
+    prepare-action-var r  kube_resource  res  "specify a resource"
     use_karmah_vars=kube_cluster,kube_namespace,kube_resource:=default
     add-option-fallback kube-namespace namespace ns
 
@@ -35,12 +35,12 @@ kube::init-module() {
     declare-action kgm kube-get-manifests "get current manifests from cluster to --to <path> (default) deployed/manifests"
 
     add-flag-option A all-namespaces  "search all namespaces"
-    add-karmah-var R replicas nr  "specify number of replicas"
-    add-karmah-vars-for-actions replicas kube-scale
+    prepare-action-var R replicas nr  "specify number of replicas"
+    prepare-action-vars-for-actions replicas kube-scale
 
-    add-karmah-var "" kube_exec_cmd cmd "command to run with kube-exec"
-    add-karmah-vars-for-actions kube_exec_cmd kube-exec
-    # add-karmah-vars-for-actions resource kube-watch,kube-watch-window,kube-es-sync # TODO: almost all actions????
+    prepare-action-var "" kube_exec_cmd cmd "command to run with kube-exec"
+    prepare-action-vars-for-actions kube_exec_cmd kube-exec
+    # prepare-action-vars-for-actions resource kube-watch,kube-watch-window,kube-es-sync # TODO: almost all actions????
 }
 
 kubectl-options() { base::kube-cluster-kubectl-options $kube_cluster; }
