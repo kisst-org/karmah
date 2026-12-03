@@ -2,7 +2,7 @@
 action-var::declare-vars() {
     declare -gA action_vars=()
     declare -gA action_var_mandatory=()
-    declare -gA action_option_var=()
+    declare -gA action_option_vars=()
     declare -gA action_var_value=()
     declare -g last_added_action
 
@@ -45,7 +45,8 @@ add-action-var() {
     action_vars[$act]+=" $varname"
     local opt_name=${varname//_/-}
     local opt; for opt in $opt_name ${shorts/,/ }; do
-        action_option_var[$act:$opt]=$varname
+        action_option_vars[$act:$opt]="$varname"
+        action_option_vars[:$opt]+=" $varname"
     done
     # add-help-item "" --$opt_name $name action-var:--${opt_name} "$arg" "$summary"
 }
@@ -55,7 +56,7 @@ parse-if-action-var-option() {
     if [[ $arg == $1 ]]; then return 0; fi  # not an argument starting with -
     local option_name=${arg/=*/}
     # --kube-get:ns --ns --namespace -kg:n? -n
-    local set_global_scope=false set_action_scope=false
+    local set_global_scope=false set_action_scope=false set_actid_scope=true
     local act_id=${option_name/:*/}
     if [[ $act_id == $option_name ]]; then # no --opt:...
         set_global_scope=true set_action_scope=true
@@ -67,7 +68,14 @@ parse-if-action-var-option() {
     if [[ $act_id == $action ]]; then # no --act^1:...
         set_action_scope=true
     fi
-    local varname=${action_option_var[$action:$option_name]:-}
+    local varname=${action_option_vars[$action:$option_name]:-}
+    if [[ -z $varname ]]; then
+        varname=${action_option_vars[:$option_name]:-}
+        set_actid_scope=false
+        set_action_scope=false
+        log-info action.var "alternative vars for option $1: $varname"
+    fi
+    # echo XXX $action:$option_name result=$varname
     if [[ -z $varname ]]; then return; fi
     local value=${arg/*=/}
     argparse_parse_count=1
@@ -75,16 +83,20 @@ parse-if-action-var-option() {
         value=$2
         argparse_parse_count=2
     fi
-    action_var_value[$act_id:$varname]="$value"
-    if $set_action_scope; then action_var_value[$action:$varname]="$value"; fi
-    if $set_global_scope; then  action_var_value[:$varname]="$value"; fi
+    local v; for v in $varname; do
+        echo setting v:$v=$value XXX
+        action_var_value[$act_id:$v]="$value"
+        if $set_actid_scope;  then action_var_value[$action:$v]="$value"; fi
+        if $set_action_scope; then action_var_value[$action:$v]="$value"; fi
+        if $set_global_scope; then action_var_value[:$v]="$value"; fi
+    done
 }
 
 set-action-var-value() {
     local vardef=$1
     local varname=${vardef/:=*/}
     local action=${action_id/^*/}
-    if [[ -z ${action_option_var[$action:$varname]:-} ]]; then
+    if [[ -z ${action_option_vars[$action:$varname]:-} ]]; then
         log-error action "code refers to unknown action-var $varname for action $action"
         exit 1
     fi
