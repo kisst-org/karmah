@@ -22,8 +22,7 @@ prepare-action-var() {
 use-action-vars() {
     local action=$1; shift
     local vdef; for vdef in ${*/,/ }; do
-        local varname=${v/+/}
-        varname=${varname/=*}
+        local varname=${vdef/=*}
         local shorts=${action_var_short_options[$varname]}
         local arg="${action_var_arg[$varname]}"
         local summary="${action_var_summary[$varname]}"

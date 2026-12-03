@@ -74,7 +74,7 @@ declare-action() {
         action_param_name[$name]=${action_param}
     fi
     add-help-item "$short" $name action:$name "${action_param:-}" "$summary"
-    use-action-vars ${use_action_vars:-}
+    use-action-vars $name ${use_action_vars:-}
 }
 
 strip-action-prefix() {

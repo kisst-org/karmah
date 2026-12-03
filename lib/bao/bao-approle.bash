@@ -8,9 +8,6 @@ bao-approle::init-module() {
     declare-action bsd  bao-secret-id-destroy "destroy a new secret-id for an approle in bao"
     #declare-action ""   bao-secret-id-rm-all  "remove all known approle secret-id's"
 
-    add-action-karmah-vars secret-id-info    accessor,secret_value
-    add-action-karmah-vars secret-id-destroy accessor
-
     declare-action brl  bao-role-list      "list all approles"
     declare-action bri  bao-role-info      "lookup the info of an approle"
     declare-action brc  bao-role-create    "create a new approle"
@@ -20,11 +17,12 @@ bao-approle::init-module() {
     declare-action bpc  bao-policy-create  "create a bao policy" \
        bao_policy_path
 
-
     prepare-action-var a  accessor  uid "bao secret-id/token accessor"
     prepare-action-var "" secret_id uid "bao secret-id"
     prepare-action-var "" bao_policy_name name "bao policy name"
     prepare-action-var "" bao_policy_path path "bao policy path"
+    use-action-vars secret-id-info    accessor #,secret_value
+    use-action-vars secret-id-destroy accessor
 }
 
 #######################

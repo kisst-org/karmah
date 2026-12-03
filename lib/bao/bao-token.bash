@@ -10,10 +10,10 @@ bao-token::init-module() {
     declare-action btl  bao-token-list       "list all token accessor"
     declare-action btli bao-token-list-info  "list details of all token accessor"
 
-    add-action-karmah-vars bao-token-info        grep,secret_value
-    add-action-karmah-vars bao-token-list-info   grep
-    add-action-karmah-vars bao-token-create      ttl
-    add-action-karmah-vars bao-token-revokee     accessor
+    # use-action-vars bao-token-info        grep,secret_value
+    # use-action-vars bao-token-list-info   grep
+    # use-action-vars bao-token-create      ttl
+    # use-action-vars bao-token-revokee     accessor
 }
 
 action::bao-token-info() {

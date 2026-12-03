@@ -12,11 +12,11 @@ kube-secret::init-module() {
     prepare-action-var "" secret_field "field" "the name of the field in a kubernetes secret to be used"
     prepare-action-var "" secret_value "value" "a secret value which is generated, read, stored or printed"
 
-    use-action-vars kube-secret-manifest   secret_name,secret_value,secret_field
-    use-action-vars kube-secret-get        secret_name,secret_field
-    use-action-vars kube-secret-delete     secret_name
-    use-action-vars kube-secret-save-files secret_name
-    use-action-vars kube-secret-print-yaml secret_name
+    # use-action-vars kube-secret-manifest   secret_name,secret_value,secret_field
+    # use-action-vars kube-secret-get        secret_name,secret_field
+    # use-action-vars kube-secret-delete     secret_name
+    # use-action-vars kube-secret-save-files secret_name
+    # use-action-vars kube-secret-print-yaml secret_name
 }
 
 kube-secret-manifest() {
@@ -70,7 +70,6 @@ action::kube-secret-save-files() {
 }
 
 action::kube-secret-print-yaml() {
-    use-karmah-var secret_name
     log-info kube-secret "getting file(s) from secret $secret_name"
     local data=$(run-kubectl get secret $secret_name -o yaml | yq .data)
     if [[ $data == null ]]; then
