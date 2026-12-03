@@ -42,6 +42,8 @@ add-action-var() {
         varname=${vdef/=*/}
         action_var_value[$act::default:$varname]="${vdef/*=/}"
     fi
+    # TODO, a var can be addedmany times
+    # action_vars[$act]+=$(iif-unique-in-list $varname ${action_vars[$act]:-})
     action_vars[$act]+=" $varname"
     local opt_name=${varname//_/-}
     local opt; for opt in $opt_name ${shorts/,/ }; do
@@ -77,9 +79,9 @@ parse-if-action-var-option() {
         value=$2
         argparse_parse_count=2
     fi
-    declare -p action_option_vars
+    # declare -p action_option_vars
     local v; for v in $varnames; do
-        echo XXX setting $prefix:$v=$value
+        # echo XXX setting $prefix:$v=$value
         action_var_value[$prefix:$v]="$value"
     done
 }
