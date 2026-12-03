@@ -9,7 +9,6 @@ actions::declare-vars() {
     declare -gA action_param_value=()
     declare -gA action_option_value=()
     declare -gA action_count_map=()
-    declare -g current_parsed_action
 }
 
 actions::init-module() {
@@ -97,7 +96,6 @@ parse-if-action() {
     if [[ ! -z ${action_module[$action]:-} ]]; then
         action_list+=" $action_id" # keep the prefix
         argparse_parse_count=1
-        current_parsed_action_id=$action_id
         if [[ ! -z ${action_param_name[$action]:-} ]]; then
             if [[ $# -lt 2 ]]; then
                 log-error action "expected a parameter ${action_param_name[$action]} for action $action"

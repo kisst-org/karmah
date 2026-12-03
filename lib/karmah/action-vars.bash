@@ -54,38 +54,33 @@ add-action-var() {
 parse-if-action-var-option() {
     local arg=${1#--}
     if [[ $arg == $1 ]]; then return 0; fi  # not an argument starting with -
-    local option_name=${arg/=*/}
-    local set_global_scope=false set_action_scope=false set_actid_scope=true
-    local act_id=${option_name/:*/}
-    if [[ $act_id == $option_name ]]; then # no --opt:...
-        set_global_scope=true set_action_scope=true
-        act_id=${current_parsed_action_id:-none} # TODO: will this work?
-    else
-        option_name=${option_name/*:/}
-    fi
-    local action=${act_id/^*/}
-    if [[ $act_id == $action ]]; then # no --act^1:...
-        set_action_scope=true
-    fi
-    local varname=${action_option_vars[$action:$option_name]:-}
-    if [[ -z $varname ]]; then
-        varname=${action_option_vars[:$option_name]:-}
-        set_actid_scope=false
-        set_action_scope=false
-    fi
-    if [[ -z $varname ]]; then return; fi
+    local option=${arg/=*/}
     local value=${arg/*=/}
+    local option_name=${option/*:/}
+    local act_id=${option/:*/}
+    local prefix
+    if [[ $act_id == $option ]]; then
+        # set global  --act:opt
+        prefix=""
+    else
+        action=${act_id/^*/}
+        if [[ $act_id == $action ]]; then
+            prefix=$action
+        else
+            prefix=$act_id
+        fi
+    fi
+    local varnames=${action_option_vars[:$option_name]:-}
+    if [[ -z $varnames ]]; then return; fi
     argparse_parse_count=1
     if [[ $value == $arg ]]; then
         value=$2
         argparse_parse_count=2
     fi
-    local v; for v in $varname; do
-        echo XXX setting v:$v=$value
-        action_var_value[$act_id:$v]="$value"
-        if $set_actid_scope;  then action_var_value[$act_id:$v]="$value"; fi
-        if $set_action_scope; then action_var_value[$action:$v]="$value"; fi
-        if $set_global_scope; then action_var_value[:$v]="$value"; fi
+    declare -p action_option_vars
+    local v; for v in $varnames; do
+        echo XXX setting $prefix:$v=$value
+        action_var_value[$prefix:$v]="$value"
     done
 }
 
