@@ -4,7 +4,7 @@ basedir=$(dirname $(dirname $(readlink -f ${BASH_SOURCE[0]})))
 prog="${1:-karmah}"
 
 cat $basedir/lib/pre.bash >"$prog"
-for lib in  $basedir/lib/*/*.bash; do
+for lib in  $basedir/lib/*/*.bash $basedir/modules/*/*.bash; do
     echo adding $lib
     printf '\n#####################################\n# %s\n' $(basename $lib) >>"$prog"
     cat $lib  >>"$prog"

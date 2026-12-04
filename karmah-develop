@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
-libdir=$(dirname $(readlink -f ${BASH_SOURCE[0]}))/lib
-for lib in $libdir/pre.bash $libdir/*/*.bash; do
+maindir=$(dirname $(readlink -f ${BASH_SOURCE[0]}))
+for lib in $maindir/lib/pre.bash $maindir/lib/*/*.bash $maindir/modules/*/*.bash; do
     source $lib
 done
 
