@@ -4,7 +4,7 @@ bao-token::init-module() {
     local use_karmah_vars=bao_vault
     declare-action btc  bao-token-create     "create a new token"
     # TODO make token an optional parameter
-    action_param="tok" \
+    # action_param="tok" \
     declare-action bti  bao-token-info       "lookup the details of a token"
     declare-action btr  bao-token-revoke     "revoke an existing token"
     declare-action btl  bao-token-list       "list all token accessor"

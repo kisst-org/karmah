@@ -17,10 +17,11 @@ actions::init-module() {
     append-argparse-func parse-if-action
     append-argparse-func parse-if-action-var-option
     help_level=expert
-    action_param=var declare-action dpav debug-print-action-var "print a variable declaration for debugging purposes"
+    prepare-action-var "" varname name "the variable name"
+    action_param=:varname declare-action dpav debug-print-action-var "print a variable declaration for debugging purposes"
     add-flag-option P skip-pre-actions  "do not execute any pre-actions"
 
-    prepare-action-var message=default-echo-message txt m,msg  "the text to be echoed"
+    prepare-action-var m,msg message txt  "the text to be echoed"
     action_param=:message declare-action e echo "echo an arbitrary message"
 }
 
@@ -77,8 +78,7 @@ declare-action() {
             action_param_optional[$name]=true
         fi
         action_param_name[$name]=${action_param}
-        add-action-var $name "$action_param" "value" "" "no-summary"
-        # use-action-vars $name $action_param
+        use-action-vars $name $action_param
     fi
     add-help-item "$short" $name action:$name "${action_param:-}" "$summary"
     use-action-vars $name ${use_action_vars:-}
