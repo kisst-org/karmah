@@ -7,6 +7,7 @@ actions::declare-vars() {
     declare -gA action_karmah_vars=()
     declare -gA action_param_name=()
     declare -gA action_param_value=()
+    declare -gA action_param_optional=()
     declare -gA action_option_value=()
     declare -gA action_count_map=()
 }
@@ -19,8 +20,8 @@ actions::init-module() {
     action_param=var declare-action dpav debug-print-action-var "print a variable declaration for debugging purposes"
     add-flag-option P skip-pre-actions  "do not execute any pre-actions"
 
-    declare-action e echo "" "echo an arbitry message"
-    add-action-var - message=default-echo-message txt m,msg  "the text to be echoed"
+    prepare-action-var message=default-echo-message txt m,msg  "the text to be echoed"
+    action_param=:message declare-action e echo "echo an arbitrary message"
 }
 
 action::debug-print-action-var() { command::debug-print-var "$1"; }
@@ -71,7 +72,13 @@ declare-action() {
     fi
     action_module[$name]=$module
     if [[ ! -z ${action_param:-} ]]; then
+        if [[ $action_param == :* ]]; then
+            action_param=${action_param#:}
+            action_param_optional[$name]=true
+        fi
         action_param_name[$name]=${action_param}
+        add-action-var $name "$action_param" "value" "" "no-summary"
+        # use-action-vars $name $action_param
     fi
     add-help-item "$short" $name action:$name "${action_param:-}" "$summary"
     use-action-vars $name ${use_action_vars:-}
@@ -87,7 +94,13 @@ strip-action-prefix() {
 
 parse-if-action() {
     local action=$(strip-action-prefix $1)
-    local action_id=$action
+    local action_id=$action param_value
+    unset param_value
+    if [[ $action == *:* ]]; then
+        param_value=${action/*:/}
+        action=${action/:*/}
+        action_id=$action
+    fi
     if [[ $action == *^* ]]; then
         action=${action/^*/}
     else
@@ -98,7 +111,11 @@ parse-if-action() {
     if [[ ! -z ${action_module[$action]:-} ]]; then
         action_list+=" $action_id" # keep the prefix
         argparse_parse_count=1
-        if [[ ! -z ${action_param_name[$action]:-} ]]; then
+        local param_name=${action_param_name[$action]:-}
+        local param_optional=${action_param_optional[$action]:-false}
+        if [[ -v param_value && $param_optional == true ]]; then
+            action_param_value[$action]=$param_value
+        elif [[ ! -z ${param_name} ]]; then
             if [[ $# -lt 2 ]]; then
                 log-error action "expected a parameter ${action_param_name[$action]} for action $action"
             else
@@ -136,6 +153,12 @@ run-action() {
         local $v
         set-action-var-value $v
     done
+    if [[ ! -z ${action_param_name[$action]} ]]; then
+        local varname=${action_param_name[$action]}
+        local val=${action_param_value[$action]}
+        log-debug action.var "setting action-var from param $varname to \"$val\""
+        read $varname <<<"$val"
+    fi
     local method=$(find-klass-method $karmah_klass action::$action)
     if [[ -z $method ]]; then
         action::$action $params
