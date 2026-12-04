@@ -113,14 +113,18 @@ parse-if-action() {
         argparse_parse_count=1
         local param_name=${action_param_name[$action]:-}
         local param_optional=${action_param_optional[$action]:-false}
-        if [[ -v param_value && $param_optional == true ]]; then
-            action_param_value[$action]=$param_value
+        if [[ $param_optional == true ]]; then
+            # action_param_value[$action]=$param_value
+            if [[ -v param_value ]]; then
+                action_var_value[$action_id:$param_name]=$param_value
+            fi
         elif [[ ! -z ${param_name} ]]; then
             if [[ $# -lt 2 ]]; then
                 log-error action "expected a parameter ${action_param_name[$action]} for action $action"
             else
                 argparse_parse_count=2
-                action_param_value[$action]=$2
+                action_var_value[$action_id:$param_name]=$2
+                # action_param_value[$action]=$2
             fi
         fi
         if ${action_uses_unknown_args[$action]:-false}; then
@@ -153,12 +157,6 @@ run-action() {
         local $v
         set-action-var-value $v
     done
-    if [[ ! -z ${action_param_name[$action]} ]]; then
-        local varname=${action_param_name[$action]}
-        local val=${action_param_value[$action]}
-        log-debug action.var "setting action-var from param $varname to \"$val\""
-        read $varname <<<"$val"
-    fi
     local method=$(find-klass-method $karmah_klass action::$action)
     if [[ -z $method ]]; then
         action::$action $params
