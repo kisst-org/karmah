@@ -42,8 +42,8 @@ load-lib-config() {
 
 load-libraries() {
     load-lib-config
-    local dir; for dir in ${lib_dirs:-lib}; do
-        local file; for file in ${dir}/*.bash; do
+    local dir; for dir in ${lib_dirs:-bash/lib bash/modules}; do
+        local file; for file in ${dir}/*/*.bash; do
             log-debug lib "loading library $file"
             source $file
         done

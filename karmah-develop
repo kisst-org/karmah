@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-maindir=$(dirname $(readlink -f ${BASH_SOURCE[0]}))
+maindir=$(dirname $(readlink -f ${BASH_SOURCE[0]}))/bash
 for lib in $maindir/lib/pre.bash $maindir/lib/*/*.bash $maindir/modules/*/*.bash; do
     source $lib
 done

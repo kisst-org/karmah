@@ -1,6 +1,6 @@
 #!/bin/env bash
 
-basedir=$(dirname $(dirname $(readlink -f ${BASH_SOURCE[0]})))
+basedir=$(dirname $(dirname $(readlink -f ${BASH_SOURCE[0]})))/bash
 prog="${1:-karmah}"
 
 cat $basedir/lib/pre.bash >"$prog"
