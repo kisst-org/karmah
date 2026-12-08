@@ -198,12 +198,12 @@ show-help-about-action() {
     show-text-for-help-item $key
     # type action::$name| grep run-actions
 
-    printf "karmah-vars for $name:\n"
+    printf "action-vars for $name:\n"
     local keys=""
-    local v; for v in ${action_karmah_vars[$name]}; do
+    local v; for v in ${action_vars[$name]}; do
         v=${v/:=*/}
         local opt=${v//_/-}
-        keys+=" ${karmah_var_module[$v]}::karmah-var:--${opt}"
+        keys+=" ${action_module[$name]}::action-var:${v}"
         if [[ ! -z ${option_fallback[$opt]:-} ]]; then
             echo fallback\(s\) for $v are ${option_fallback[$opt]}
         fi

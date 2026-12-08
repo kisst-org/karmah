@@ -3,7 +3,7 @@ kube::init-module() {
     prepare-action-var "" kube_cluster   name "The kubernetes cluster to be used"
     prepare-action-var "" kube_namespace ns   "The kube namespace"
     prepare-action-var r  kube_resource  res  "specify a resource"
-    use_karmah_vars=kube_cluster,kube_namespace,kube_resource:=default
+    local use_action_vars=kube_cluster,kube_namespace,kube_resource=default
     # add-option-fallback kube-namespace namespace ns
 
     declare-action kw   kube-watch        "watch target resources every 2 seconds"
