@@ -1,8 +1,8 @@
 kube::init-module() {
     add-module-summary "helper actions to work with kubernetes"
-    prepare-action-var "" kube_cluster   name "The kubernetes cluster to be used"
-    prepare-action-var "" kube_namespace ns   "The kube namespace"
-    prepare-action-var r  kube_resource  res  "specify a resource"
+    prepare-action-var "" kube_cluster   name "the kubernetes cluster to be used"
+    prepare-action-var "" kube_namespace ns   "the kubernetes namespace to be used"
+    prepare-action-var r  kube_resource  res  "the kubernetes resource to be used"
     local use_action_vars=kube_cluster,kube_namespace,kube_resource=default
     # add-option-fallback kube-namespace namespace ns
 
