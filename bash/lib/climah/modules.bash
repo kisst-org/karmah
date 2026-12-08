@@ -40,9 +40,27 @@ add-module-summary() {
     add-help-item "" $module module:$module "" "$summary"
 }
 
+show-related-modules() {
+    local name=$1
+    local found=false m
+    for m in $all_modules; do
+        if [[ $m == $name* && $m != $name ]]; then found=true; fi
+    done
+    if $found; then
+        echo
+        echo related modules:
+        for m in $all_modules; do
+            if [[ $m == $name* && $m != $name ]]; then
+                echo "     $m"
+            fi
+        done
+    fi
+}
+
 show-help-about-module() {
     local key=$1 type=$(help-item-type $1) name=$(help-item-name $1) module=$(help-item-module $1)
     echo module $name: ${help_item_summary[$key]:-no summary}
+    show-related-modules $name
     help_show_level=all
     help_show_module=$name
     show-help-section $module::command
