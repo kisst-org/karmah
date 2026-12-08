@@ -6,14 +6,9 @@ kube::init-module() {
     local use_action_vars=kube_cluster,kube_namespace,kube_resource=default
     # add-option-fallback kube-namespace namespace ns
 
-    declare-action kw   kube-watch        "watch target resources every 2 seconds"
     declare-action kl   kube-log          "show logging of a pod"
     declare-action klf  kube-log-follow   "follow logging of a pod"
-    declare-action KS   kube-scale        "scale resource(s) without changing source or deployment files"
-    declare-action KR   kube-restart      "rollout restart resource(s)"
     help_level=expert
-    declare-action kww  kube-watch-window "watch target resources every 2 seconds in a separate window"
-    declare-action kwc  kube-watch-close  "closes the separate window for watching"
     declare-action KED  kube-edit         "edit a resource"
     declare-action kg   kube-get          "get a resource"
     declare-action kgy  kube-get-yaml     "get a resource in yaml output"
@@ -25,11 +20,9 @@ kube::init-module() {
     # action_uses_unknown_args[kubectl]=true
     declare-action k   kubectl            "generic kubectl in the right cluster and namespace of all targets"
     #declare-action ks  kube-status    "show status of relevant resources"
-    declare-action kst kube-stern         "use stern to show logging of multiple pods"
     declare-action kgm kube-get-manifests "get current manifests from cluster to --to <path> (default) deployed/manifests"
 
     add-flag-option A all-namespaces  "search all namespaces"
-    add-action-var kube-scale replicas nr R "specify number of replicas"
     # prepare-action-vars-for-actions resource kube-watch,kube-watch-window,kube-es-sync # TODO: almost all actions????
 }
 
@@ -96,15 +89,6 @@ action::kube-backup() {
     done
 }
 
-action::kube-watch() {
-    run-verbose-cmd watch kubectl $(kubectl-options) get $(calc-kube-resource list)
-}
-action::kube-watch-window() {
-    run-verbose-cmd kitten @ launch --type=window --keep-focus=yes --tab-title kube-watch --hold=no --copy-env --cwd current \
-      watch kubectl $(kubectl-options) get $(calc-kube-resource list);
-}
-action::kube-watch-close()  { run-verbose-cmd kitten @ close-window --match cmdline:watch; }
-
 action::kube-edit()       { run-kubectl edit     $(calc-kube-resource any); }
 action::kube-get()        { run-kubectl get      $(calc-kube-resource any); }
 action::kube-get-yaml()   { run-kubectl get      $(calc-kube-resource any) -o yaml; }
@@ -114,21 +98,8 @@ action::kube-events()     { run-kubectl events   $(calc-kube-resource any); }
 action::kube-log()        { run-kubectl logs     $(calc-kube-resource pod);}
 action::kube-log-follow() { run-kubectl logs     $(calc-kube-resource pod) --follow;} # see https://external-secrets.io/latest/introduction/faq/
 
-action::kube-restart()    { run-kubectl rollout restart $(calc-kube-resource workload); }
-action::kube-scale()      { run-kubectl scale           $(calc-kube-resource workload) --replicas $(kube-calc-replicas);}
-
-
 action::kube-pod-ip()     { run-kubectl get pods -o custom-columns='NAME:metadata.name,IP:status.podIP';}
 action::kube-pod-node()   { run-kubectl get pods -o custom-columns='NAME:metadata.name,IP:spec.nodeName';}
-action::kube-stern()      { run-verbose-cmd stern $(kubectl-options)  $(calc-kube-resource kube-stern);}
-
-kube-calc-replicas() {
-    if [[  $replicas == default ]]; then
-        kall-method kube-default-replicas
-    else
-        echo $replicas
-    fi
-}
 
 get-latest-pod-name() { run-kubectl get pods --sort-by .status.startTime -o name "$@"  | tail -1; }
 
