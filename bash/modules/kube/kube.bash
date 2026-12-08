@@ -6,11 +6,6 @@ kube::init-module() {
     local use_action_vars=kube_cluster,kube_namespace,kube_resource=default
     # add-option-fallback kube-namespace namespace ns
 
-    declare-action kl   kube-log          "show logging of a pod"
-    declare-action klf  kube-log-follow   "follow logging of a pod"
-    help_level=expert
-    declare-action kpip kube-pod-ip       "show pods with IP"
-    declare-action kpn  kube-pod-node     "show pods with node"
     # action_uses_unknown_args[kubectl]=true
     declare-action k   kubectl            "generic kubectl in the right cluster and namespace of all targets"
     #declare-action ks  kube-status    "show status of relevant resources"
@@ -45,14 +40,6 @@ action::kubectl() {
     # TODO: would be nice if we could use calced resource somewhere
     run-kubectl "$@"
 }
-
-
-action::kube-log()        { run-kubectl logs     $(calc-kube-resource pod);}
-action::kube-log-follow() { run-kubectl logs     $(calc-kube-resource pod) --follow;} # see https://external-secrets.io/latest/introduction/faq/
-action::kube-pod-ip()     { run-kubectl get pods -o custom-columns='NAME:metadata.name,IP:status.podIP';}
-action::kube-pod-node()   { run-kubectl get pods -o custom-columns='NAME:metadata.name,IP:spec.nodeName';}
-
-get-latest-pod-name() { run-kubectl get pods --sort-by .status.startTime -o name "$@"  | tail -1; }
 
 calc-kube-resource() {
     local kind=$1 res=${kube_resource:-default} result=""
