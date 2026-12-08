@@ -1,5 +1,6 @@
 
 kube-es::init-module() {
+    require-modules kube
     add-module-summary "work with kubernetes external secrets"
     local use_action_vars=kube_cluster,kube_namespace,kube_resource=default
 

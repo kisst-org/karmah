@@ -11,7 +11,6 @@ kube::init-module() {
     declare-action klf  kube-log-follow   "follow logging of a pod"
     declare-action KS   kube-scale        "scale resource(s) without changing source or deployment files"
     declare-action KR   kube-restart      "rollout restart resource(s)"
-    declare-action kenv kube-env          "show the environment vars of a pod (run env in a shell)"
     help_level=expert
     declare-action kww  kube-watch-window "watch target resources every 2 seconds in a separate window"
     declare-action kwc  kube-watch-close  "closes the separate window for watching"
@@ -21,20 +20,16 @@ kube::init-module() {
     declare-action kbak kube-backup       "backup specified resources"
     declare-action kds  kube-describe     "describe a resource"
     declare-action kev  kube-events       "show the events of a resource"
-    declare-action kup  kube-uptime       "run the uptime commando on a pod"
     declare-action kpip kube-pod-ip       "show pods with IP"
     declare-action kpn  kube-pod-node     "show pods with node"
     # action_uses_unknown_args[kubectl]=true
     declare-action k   kubectl            "generic kubectl in the right cluster and namespace of all targets"
     #declare-action ks  kube-status    "show status of relevant resources"
-    declare-action ke  kube-exec          "execute a command on a pod of a resource"
-    declare-action kei kube-exec-it       "execute interactive command on a pod of a resource"
     declare-action kst kube-stern         "use stern to show logging of multiple pods"
     declare-action kgm kube-get-manifests "get current manifests from cluster to --to <path> (default) deployed/manifests"
 
     add-flag-option A all-namespaces  "search all namespaces"
     add-action-var kube-scale replicas nr R "specify number of replicas"
-    add-action-var kube-exec kube_exec_cmd cmd "" "command to run with kube-exec"
     # prepare-action-vars-for-actions resource kube-watch,kube-watch-window,kube-es-sync # TODO: almost all actions????
 }
 
@@ -116,10 +111,6 @@ action::kube-get-yaml()   { run-kubectl get      $(calc-kube-resource any) -o ya
 action::kube-describe()   { run-kubectl describe $(calc-kube-resource any); }
 action::kube-events()     { run-kubectl events   $(calc-kube-resource any); }
 
-action::kube-exec()       { run-kubectl exec     $(calc-kube-resource pod) -- ${kube_exec_cmd:-ps aux}; }
-action::kube-env()        { run-kubectl exec     $(calc-kube-resource pod) -- sh -c env; }
-action::kube-uptime()     { run-kubectl exec     $(calc-kube-resource pod) -- uptime; }
-action::kube-exec-it()    { run-kubectl exec -it $(calc-kube-resource pod) -- sh; }
 action::kube-log()        { run-kubectl logs     $(calc-kube-resource pod);}
 action::kube-log-follow() { run-kubectl logs     $(calc-kube-resource pod) --follow;} # see https://external-secrets.io/latest/introduction/faq/
 
