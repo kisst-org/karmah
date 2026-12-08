@@ -21,8 +21,6 @@ kube::init-module() {
     declare-action kbak kube-backup       "backup specified resources"
     declare-action kds  kube-describe     "describe a resource"
     declare-action kev  kube-events       "show the events of a resource"
-    declare-action kes  kube-es-sync      "sync external secrets"
-    declare-action kesw kube-es-wait      "wait till external secret is synced"
     declare-action kup  kube-uptime       "run the uptime commando on a pod"
     declare-action kpip kube-pod-ip       "show pods with IP"
     declare-action kpn  kube-pod-node     "show pods with node"
@@ -117,12 +115,6 @@ action::kube-get()        { run-kubectl get      $(calc-kube-resource any); }
 action::kube-get-yaml()   { run-kubectl get      $(calc-kube-resource any) -o yaml; }
 action::kube-describe()   { run-kubectl describe $(calc-kube-resource any); }
 action::kube-events()     { run-kubectl events   $(calc-kube-resource any); }
-action::kube-es-sync()    { run-kubectl annotate $(calc-kube-resource es) force-sync=$(date +%s) --overwrite; }
-action::kube-es-wait()    {
-    local es=$(calc-kube-resource es)
-    log-info kube "waiting for external secret $es to be Ready"
-    run-kubectl wait $es --for=condition=Ready;
-}
 
 action::kube-exec()       { run-kubectl exec     $(calc-kube-resource pod) -- ${kube_exec_cmd:-ps aux}; }
 action::kube-env()        { run-kubectl exec     $(calc-kube-resource pod) -- sh -c env; }
