@@ -3,6 +3,7 @@ init-module-system() {
     declare -g modules=""
     declare -gA module_loaded=()
     declare -gA module_disabled=()
+    declare -gA module_summary=()
     declare -g all_modules=""
     declare -gA module_help_level=()
     : ${default_module_help_level:=basic}
@@ -37,6 +38,7 @@ require-modules() {
 add-module-help() { add-module-summary "$@"; } # TODO: deprecated
 add-module-summary() {
     local summary="${1:-info about module $module}" key
+    module_summary[$module]="$summary"
     add-help-item "" $module module:$module "" "$summary"
 }
 
@@ -51,7 +53,7 @@ show-related-modules() {
         echo related modules:
         for m in $all_modules; do
             if [[ $m == $name* && $m != $name ]]; then
-                echo "     $m"
+                printf "  %-20s %s\n" $m "${module_summary[$m]:-}"
             fi
         done
     fi
