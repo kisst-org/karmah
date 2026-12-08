@@ -198,9 +198,8 @@ show-help-about-action() {
     show-text-for-help-item $key
     # type action::$name| grep run-actions
 
-    printf "action-vars for $name:\n"
     local keys=""
-    local v; for v in ${action_vars[$name]}; do
+    local v; for v in ${action_vars[$name]:-}; do
         v=${v/:=*/}
         local opt=${v//_/-}
         keys+=" ${action_module[$name]}::action-var:${v}"
@@ -208,7 +207,10 @@ show-help-about-action() {
             echo fallback\(s\) for $v are ${option_fallback[$opt]}
         fi
     done
-    show-help-items $keys
+    if [[ ! -z $keys ]]; then
+        printf "action-vars for $name:\n"
+        show-help-items $keys
+    fi
 
     if $(help-is-verbose); then
         printf "Code:\n"
