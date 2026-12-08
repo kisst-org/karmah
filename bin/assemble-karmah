@@ -9,7 +9,7 @@ for lib in  $basedir/lib/*/*.bash $basedir/modules/*/*.bash; do
     printf '\n#####################################\n# %s\n' $(basename $lib) >>"$prog"
     cat $lib  >>"$prog"
 done
-for file in $basedir/docs/module-*.md; do
+for file in ; do # $basedir/docs/module-*.md; do
     module=$(basename $file)
     module=${module%.md}
     module=${module#module-}

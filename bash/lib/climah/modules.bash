@@ -65,6 +65,7 @@ show-help-about-module() {
     show-related-modules $name
     help_show_level=all
     help_show_module=$name
+    echo
     show-help-section $module::command
     show-help-section $module::action
     show-help-section $module::option
