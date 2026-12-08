@@ -1,6 +1,6 @@
 kube-work::init-module() {
     require-modules kube
-    add-module-summary "helper actions to manage workloads, e.g. pods or deployments"
+    add-module-summary "actions to manage workloads, e.g. pods or deployments"
     local use_action_vars=kube_cluster,kube_namespace,kube_resource=default
     declare-action KS   kube-scale        "scale resource(s) without changing source or deployment files"
     declare-action KR   kube-restart      "rollout restart resource(s)"

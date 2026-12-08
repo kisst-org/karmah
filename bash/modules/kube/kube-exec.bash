@@ -1,6 +1,6 @@
 kube-exec::init-module() {
     require-modules kube
-    add-module-summary "helper actions to execute commands on a pod"
+    add-module-summary "actions to execute commands on a pod"
     local use_action_vars=kube_cluster,kube_namespace,kube_resource=default
 
     declare-action kenv kube-env          "show the environment vars of a pod (run env in a shell)"

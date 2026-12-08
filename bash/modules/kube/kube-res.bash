@@ -1,6 +1,6 @@
 kube-res::init-module() {
     require-modules kube
-    add-module-summary "helper actions for generic resources"
+    add-module-summary "actions for generic resources"
     local use_action_vars=kube_cluster,kube_namespace,kube_resource=default
 
     declare-action KED  kube-edit          "edit a resource"
