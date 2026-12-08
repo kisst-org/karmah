@@ -109,7 +109,7 @@ set-action-var-value() {
     local vardef=$1
     local varname=${vardef/:=*/}
     local action=${action_id/^*/}
-    if [[ -z ${action_option_vars[$action:$varname]:-} ]]; then
+    if [[ -z ${action_option_vars[$action:${varname//_/-}]:-} ]]; then
         log-error action "code refers to unknown action-var $varname for action $action"
         exit 1
     fi

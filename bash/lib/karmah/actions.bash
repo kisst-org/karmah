@@ -154,7 +154,8 @@ run-action() {
         log-verbose karmah.action "running $action for ${target_name:-$target_path}"
     fi
     local v; for v in ${action_vars[$action]:-}; do
-        local $v
+        local tmpval="${!v:-}"
+        local $v="$tmpval" # TODO dirty hack
         set-action-var-value $v
     done
     local method=$(find-klass-method $karmah_klass action::$action)
