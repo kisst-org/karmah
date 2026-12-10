@@ -39,7 +39,7 @@ action::kube-get-manifests() {
 }
 
 action::kube-backup() {
-    local manifest_dir="$(get-option-value to "tmp/backup-$(date -Idate)/$kube_context")" # TODO: better option than context
+    local manifest_dir="$(get-option-value to "tmp/backup-$(date -Idate)/$kube_cluster")"
     local res; for res in ${kube_resource//,/ }; do
         log-info kube.backup "backing up $res to $manifest_dir"
         run-kubectl get $res "${@}" -o yaml| split-yaml-items-into-files
