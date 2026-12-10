@@ -75,4 +75,10 @@ calc-kube-resource() {
     fi
 }
 
-base::calc-kube-resource() { echo $kube_resource; } # simple fallback, if karmah-klass has no method
+# simple fallback, if karmah-klass has no specfic method
+base::calc-kube-resource() {
+    case $1 in
+        list/default) echo all;;
+        *)            echo $1;;
+    esac
+}
