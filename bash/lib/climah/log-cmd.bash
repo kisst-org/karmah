@@ -35,8 +35,10 @@ run-log-cmd() {
             do_run=false
         fi
     fi
-    local logmsg="$(printf  '"%s" '  "$@" | sed 's/"\([^ ]*\)"/\1/g')"
-    log-at-level $level $logger "$prefix${logmsg//\\|/|}"
+    if $(logger-shows-level $logger $level); then
+        local logmsg="$(printf  '"%s" '  "$@" | sed 's/"\([^ ]*\)"/\1/g')"
+        log-at-level $level $logger "$prefix${logmsg//\\|/|}"
+    fi
     cmd_exit_code=0
     if ${do_run}; then
         pipe=${cmd/*|/}
