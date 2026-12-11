@@ -4,7 +4,6 @@ action-var::declare-vars() {
     declare -gA action_vars=()
     # the vars below will use $action:$varname as key
     declare -gA action_var_mandatory=()
-    declare -gA action_var_value=()
     declare -gA action_var_options=()
     declare -gA action_var_summary=()
     declare -gA action_var_options=()
