@@ -10,6 +10,8 @@ actions::declare-vars() {
     declare -gA action_param_optional=()
     declare -gA action_option_value=()
     declare -gA action_count_map=()
+    declare -g last_added_action
+    declare -g last_parsed_action_id
 }
 
 actions::init-module() {
@@ -98,7 +100,7 @@ strip-action-prefix() {
 parse-if-action() {
     local action=$(strip-action-prefix $1)
     local action_id=$action param_value
-    log-debug actions "parsing if-action $arg"
+    log-debug actions "parsing if-action $action"
     if [[ $action == *:* ]]; then
         param_value=${action/*:/}
         action=${action/:*/}
@@ -111,8 +113,9 @@ parse-if-action() {
         action_id=$action^$id
         action_count_map[$action]=$((id+1))
     fi
-    if [[ ! -z ${action_module[$action]:-} ]]; then
+    if [[ -v action_module[$action] ]]; then
         action_list+=" $action_id" # keep the prefix
+        last_parsed_action_id=$action_id
         argparse_parse_count=1
         local param_name=${action_param_name[$action]:-}
         local param_optional=${action_param_optional[$action]:-false}

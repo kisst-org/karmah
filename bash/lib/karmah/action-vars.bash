@@ -2,7 +2,6 @@
 action-var::declare-vars() {
     # the list of all vars for a specific action
     declare -gA action_vars=()
-    declare -g last_added_action
     # the vars below will use $action:$varname as key
     declare -gA action_var_mandatory=()
     declare -gA action_var_value=()
@@ -82,7 +81,7 @@ parse-if-action-var-option() {
     case $arg in
         --*) optdef=${optdef#--}; key=$optdef;;
         -*)  optdef=${optdef#-} ; key=$optdef;;
-        ^*)  optdef=${optdef#^} ; key="TODO";; #$action_last_parsed;;
+        ^*)  optdef=${optdef#^} ; key=$last_parsed_action_id:$optdef;;
         *)   return;;
     esac
     # format is [(module|act[^id]):]optname
