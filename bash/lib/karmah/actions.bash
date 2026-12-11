@@ -6,7 +6,6 @@ actions::declare-vars() {
     declare -gA action_uses_unknown_args=()
     declare -gA action_karmah_vars=()
     declare -gA action_param_name=()
-    declare -gA action_param_value=()
     declare -gA action_param_optional=()
     declare -gA action_option_value=()
     declare -gA action_count_map=()
@@ -25,9 +24,9 @@ actions::init-module() {
     add-flag-option P skip-pre-actions  "do not execute any pre-actions"
 
     prepare-action-var -,msg,m message txt  "the text to be echoed"
-    # action_param=:message \
+    action_param=:message \
     declare-action e echo "echo an arbitrary message"
-    use-action-vars - message
+    use-action-vars - message=---
 }
 
 action::debug-print-action-var() { command::debug-print-var "$1"; }
@@ -113,29 +112,36 @@ parse-if-action() {
         action_id=$action^$id
         action_count_map[$action]=$((id+1))
     fi
-    if [[ -v action_module[$action] ]]; then
-        action_list+=" $action_id" # keep the prefix
-        last_parsed_action_id=$action_id
-        argparse_parse_count=1
-        local param_name=${action_param_name[$action]:-}
-        local param_optional=${action_param_optional[$action]:-false}
-        if [[ $param_optional == true ]]; then
-            # action_param_value[$action]=$param_value
+    if [[ ! -v action_module[$action] ]]; then
+        return
+    fi
+    action_list+=" $action_id"
+    last_parsed_action_id=$action_id
+    argparse_parse_count=1
+    if [[ -v action_param_name[$action] ]]; then
+        local param_name=${action_param_name[$action]}
+        if ${action_param_optional[$action]:-false}; then
             if [[ -v param_value ]]; then
-                action_var_value[$action_id:$param_name]=$param_value
+                log-debug actions.param "setting optional param $param_name for action $action_id to \"$param_value\""
+                action_var_value[param:$action_id:$param_name]="$param_value"
             fi
-        elif [[ ! -z ${param_name} ]]; then
-            if [[ $# -lt 2 ]]; then
-                log-error action "expected a parameter ${action_param_name[$action]} for action $action"
+        else
+            if [[  -v param_value ]]; then
+                log-debug actions.param "setting mandatory param $param_name for action $action_id to \"$param_value\""
             else
-                argparse_parse_count=2
-                action_var_value[$action_id:$param_name]=$2
-                # action_param_value[$action]=$2
+                if [[ $# -lt 2 ]]; then
+                    log-error action "expected a parameter ${action_param_name[$action]} for action $action"
+                    action_var_value[param:$action_id:$param_name]="$param_value"
+                else
+                    log-debug actions.param "setting mandatory param $param_name for action $action_id to arg \"$param_value\""
+                    argparse_parse_count=2
+                    action_var_value[param:$action_id:$param_name]="$2"
+                fi
             fi
         fi
-        if ${action_uses_unknown_args[$action]:-false}; then
-            ignore_unknown_args=true
-        fi
+    fi
+    if ${action_uses_unknown_args[$action]:-false}; then
+        ignore_unknown_args=true
     fi
 }
 
@@ -153,12 +159,7 @@ run-action() {
     action_already_run[$action]=true
 
     local module=${action_module[$action]:-} # This can be used in actions
-    local params=${action_param_value[$action]:-}
-    if [[ ! -z ${params} ]]; then
-        log-verbose karmah.action "running $action for ${target_name:-$target_path} with params $params"
-    else
-        log-verbose karmah.action "running $action for ${target_name:-$target_path}"
-    fi
+    log-verbose karmah.action "running $action for ${target_name:-$target_path}"
     local v; for v in ${action_vars[$action]:-}; do
         local tmpval="${!v:-}"
         local $v="$tmpval" # TODO dirty hack
@@ -166,10 +167,10 @@ run-action() {
     done
     local method=$(find-klass-method $karmah_klass action::$action)
     if [[ -z $method ]]; then
-        action::$action $params
+        action::$action
     else
         log-debug karmah.action "using klass method $method instead of normal action"
-        $method $params
+        $method
     fi
 }
 
