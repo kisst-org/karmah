@@ -80,9 +80,12 @@ base::init-karmah() { log-verbose karmah "using base karmah_klass initializer"; 
 load-main-karmah-file() {
     if [[ -f $target_path ]]; then
         karmah_file=$target_path
+        karmah_dir=$(dirname $karmah_path)
     elif [[ -d ${target_path:-} ]]; then
+        karmah_dir=$target_path
         karmah_file=($target_path/*.karmah) # use array for globbing
     fi
+    karmah_parent_dir=$(dirname $karmah_dir)
     if [[ ! -f ${karmah_file:-} ]]; then
         log-info karmah "skipping $target_path"
         # TODO: warn, error or skip
