@@ -4,7 +4,6 @@ actions::declare-vars() {
     declare -g action_list=""
     declare -gA action_module=()
     declare -gA action_uses_unknown_args=()
-    declare -gA action_karmah_vars=()
     declare -gA action_param_name=()
     declare -gA action_param_optional=()
     declare -gA action_option_value=()
@@ -38,9 +37,9 @@ action::echo() {
 declare-action() {
     local short=$1 name=$2 summary="$3"
     last_added_action=$name
-    log-trace karmah.action "adding action: ${@}"
+    log-trace actions "adding action: ${@}"
     if ! $(function-exists action::$name) ; then
-        log-error karmah.action "adding action $name without function action::$name in module $module"
+        log-error actions "adding action $name without function action::$name in module $module"
         exit 1
     fi
     if [[ ! -z $short ]]; then
@@ -121,16 +120,16 @@ run-action() {
     action=${action/^*/}
     if ${action_already_run[$action]:-false}; then
         if [[ $1 == always:$action ]]; then
-            log-verbose karmah.action "running $action again, because of always:prefix"
+            log-verbose actions "running $action again, because of always:prefix"
         else
-            log-verbose karmah.action "skipping $action because it already has run"
+            log-verbose actions "skipping $action because it already has run"
             return
         fi
     fi
     action_already_run[$action]=true
 
     local module=${action_module[$action]:-} # This can be used in actions
-    log-verbose karmah.action "running $action for ${target_name:-$target_path}"
+    log-verbose actions "running $action for ${target_name:-$target_path}"
     local v; for v in ${action_vars[$action]:-}; do
         local tmpval="${!v:-}"
         local $v="$tmpval" # TODO dirty hack
@@ -140,7 +139,7 @@ run-action() {
     if [[ -z $method ]]; then
         action::$action
     else
-        log-debug karmah.action "using klass method $method instead of normal action"
+        log-debug actions "using klass method $method instead of normal action"
         $method
     fi
 }
@@ -157,7 +156,7 @@ run-actions() {
 }
 run-pre-actions() {
     if $(get-option-value skip-pre-actions false); then
-        log-verbose karmah.action "skipping pre-actions $*"
+        log-verbose actions "skipping pre-actions $*"
     else
       run-actions "$@"
     fi
