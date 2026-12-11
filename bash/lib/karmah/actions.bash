@@ -93,7 +93,7 @@ parse-if-action() {
         if ${action_param_optional[$action]:-false}; then
             if [[ -v param_value ]]; then
                 log-debug actions.param "setting optional param $param_name for action $action_id to \"$param_value\""
-                action_var_value[param:$action_id:$param_name]="$param_value"
+                action_option_value[param:$action_id:$param_name]="$param_value"  # TODO: this is not really an option
             fi
         else
             if [[  -v param_value ]]; then
@@ -101,11 +101,11 @@ parse-if-action() {
             else
                 if [[ $# -lt 2 ]]; then
                     log-error action "expected a parameter ${action_param_name[$action]} for action $action"
-                    action_var_value[param:$action_id:$param_name]="$param_value"
+                    action_option_value[param:$action_id:$param_name]="$param_value" # TODO: this is not really an option
                 else
                     log-debug actions.param "setting mandatory param $param_name for action $action_id to arg \"$param_value\""
                     argparse_parse_count=2
-                    action_var_value[param:$action_id:$param_name]="$2"
+                    action_option_value[param:$action_id:$param_name]="$2" # TODO: this is not really an option
                 fi
             fi
         fi

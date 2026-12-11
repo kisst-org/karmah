@@ -52,7 +52,7 @@ add-action-var() {
         action_var_mandatory[$act:$varname]=true
     elif [[ $vdef == *=* ]]; then
         varname=${vdef/=*/}
-        action_var_value[$act::default:$varname]="${vdef/*=/}"
+        action_option_value[default:$varname]="${vdef/*=/}"  # TODO: this is not really an option
     fi
     action_vars[$act]+=" $varname"
     local opt; for opt in ${options//,/ }; do
@@ -117,8 +117,9 @@ set-action-var-value() {
     local vardef=$1
     local varname=${vardef/=*/}
     local key value found=false
-    local prefix; for prefix in $action_id: $action: ${action_module[$action]}: ""; do
-        local opt; for opt in ${action_var_options[$action:$varname]:-}; do
+    # TODO prefix param
+    local prefix; for prefix in param:$action_id: $action_id: $action: ${action_module[$action]}: ""; do
+        local opt; for opt in ${varname} ${action_var_options[$action:$varname]:-}; do
             key=$prefix$opt
             if [[ -v action_option_value[$key] ]]; then
                 value=${action_option_value[$key]}
