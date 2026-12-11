@@ -6,7 +6,7 @@ deploy::init-module() {
     help_level=expert
     declare-action p  plan   "show what deploy action would do"
     declare-action "" ask    "ask for confirmation (unless --yes is specified)"
-    # add-action-var - prompt msg - "specify a prompt"
+    # add-action-var - prompt msg "specify a prompt"
     yes_arg=""
 }
 

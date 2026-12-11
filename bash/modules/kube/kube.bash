@@ -4,14 +4,11 @@ kube::init-module() {
     prepare-action-var "" kube_namespace ns   "the kubernetes namespace to be used"
     prepare-action-var r  kube_resource  res  "the kubernetes resource to be used"
     local use_action_vars=kube_cluster,kube_namespace,kube_resource=default
-    # add-option-fallback kube-namespace namespace ns
 
-    # action_uses_unknown_args[kubectl]=true
     declare-action k   kubectl            "generic kubectl in the right cluster and namespace of all targets"
     #declare-action ks  kube-status    "show status of relevant resources"
 
     add-flag-option A all-namespaces  "search all namespaces"
-    # prepare-action-vars-for-actions resource kube-watch,kube-watch-window,kube-es-sync # TODO: almost all actions????
 }
 
 kubectl-options() { base::kube-cluster-kubectl-options $kube_cluster; }

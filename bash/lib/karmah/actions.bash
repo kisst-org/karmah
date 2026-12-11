@@ -35,42 +35,13 @@ action::echo() {
     action_already_run[echo]=false # will be asked again if ask is run multiple times
 }
 
-add-action-karmah-vars() { local act=$1; shift; prepare-action-vars-for-actions "$*" $act; }
-set-action-karmah-vars() { local act=$1; shift; set-karmah-vars-for-actions "$*" $act; }
-prepare-action-vars-for-actions() {
-    local vars=$1 actions=$2
-    if [[ $vars == "declared-module-vars" ]]; then
-        vars=""
-        local v; for v in ${karmah_var_list}; do
-            if [[ ${karmah_var_module[$v]} == $module ]]; then
-                vars+=" $v"
-            fi
-        done
-    fi
-    local a; for a in ${actions//,/ }; do
-       action_karmah_vars[$a]+=" ${vars//,/ }"  # TODO: does not work with spaces, e.g. prompts
-    done
-}
-set-karmah-vars-for-actions() {
-    local vars="$1" actions="$2"
-    local a; for a in ${actions//,/ }; do
-        action_karmah_vars[$a]="${vars//,/ }"
-    done
-}
-
 declare-action() {
-    local short=$1 name=$2 summary="$3" vars="${4:-}"
+    local short=$1 name=$2 summary="$3"
     last_added_action=$name
     log-trace karmah.action "adding action: ${@}"
     if ! $(function-exists action::$name) ; then
         log-error karmah.action "adding action $name without function action::$name in module $module"
         exit 1
-    fi
-    if [[ $vars == set-vars:* ]]; then
-        set-karmah-vars-for-actions "${vars#set-vars:}" $name
-    else
-        prepare-action-vars-for-actions "${use_karmah_vars:-declared-module-vars}" $name
-        prepare-action-vars-for-actions "${vars#add-vars:}" $name
     fi
     if [[ ! -z $short ]]; then
         argparse-add-short $short $name

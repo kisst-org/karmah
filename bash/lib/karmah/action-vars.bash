@@ -7,20 +7,17 @@ action-var::declare-vars() {
     declare -gA action_var_value=()
     declare -gA action_var_options=()
     declare -gA action_var_summary=()
-    declare -gA action_var_arg=()
     declare -gA action_var_options=()
     declare -gA action_option_exists=()
     # the vars below are "prepared", and will be used in use-action-var
     # the key is only a varname
     declare -gA action_var_prepared_summary=()
-    declare -gA action_var_prepared_arg=()
     declare -gA action_var_prepared_options=()
 }
 
 prepare-action-var() {
-    local shorts=$1 var=$2 arg=$3 summary="${4:-TODO when missing}"
+    local shorts=$1 var=$2 summary="${3:-TODO when missing}"
     action_var_prepared_summary[$var]="$summary"
-    action_var_prepared_arg[$var]="$arg"
     action_var_prepared_options[$var]="${shorts}"
 }
 
@@ -28,27 +25,22 @@ use-action-vars() {
     local action=$1; vars=${2:-}
     local vdef; for vdef in ${vars//,/ }; do
         local varname=${vdef/=*}
-        local shorts=${action_var_prepared_options[$varname]}
-        local arg="${action_var_prepared_arg[$varname]}"
-        local summary="${action_var_prepared_summary[$varname]}"
-        add-action-var $action "$vdef" "$arg" "$shorts" "$summary"
+        if [[ -v action_var_prepared_options[$varname] ]]; then
+            local options=${action_var_prepared_options[$varname]}
+            local summary="${action_var_prepared_summary[$varname]}"
+            add-action-var $action "$vdef" "$options" "$summary"
+        else
+            log-warn actions.var "unprepared var $varname for action $action"
+        fi
     done
 }
 # set-action-var-default   prompt "do you want to continue, yes or no?"
 
-# TODO: migration function, can  be removed if all users are migrated
-# use-karmah-var() { :; }
-# add-karmah-var() {
-#     # no action is passed so in old code this must be directly after declare-action
-#     local short=$1 vdef=$2 arg=$3 summ=$4
-#     add-action-var - $vdef $arg $short $summ
-# }
-
-# add-action-var action varname[=default] arg options summary
+# syntax: add-action-var action varname[=default] options summary
 # options=-         # use varname as option
 # options=-,o1,o2   # use varname and o1 and o2 as option
 add-action-var() {
-    local act=$1 vdef=$2 arg=$3 options=$4 summary="${5:-}"
+    local act=$1 vdef=$2 options=$3 summary="${4:-}"
     local varname="$vdef"
     if [[ -z $act || $act == - ]]; then
         act=$last_added_action

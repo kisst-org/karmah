@@ -13,7 +13,7 @@ kube-work::init-module() {
     declare-action kpip kube-pod-ip       "show pods with IP"
     declare-action kpn  kube-pod-node     "show pods with node"
 
-    add-action-var kube-scale replicas nr R "specify number of replicas"
+    add-action-var kube-scale replicas -,R "specify number of replicas"
 }
 
 get-latest-pod-name() { run-kubectl get pods --sort-by .status.startTime -o name "$@"  | tail -1; }

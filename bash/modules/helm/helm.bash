@@ -1,7 +1,8 @@
 
 helm::init-module() {
+    require-modules kube  # for prepared vars
     add-module-summary "actions to work with helm"
-    use_karmah_vars=kube_cluster,kube_namespace
+    local use_action_vars=kube_cluster,kube_namespace
     declare-action hd helm-diff           "run diff for target vs helm deployed manifests"
     declare-action HU helm-upgrade        "run helm upgrade --install for target"
     help_level=expert

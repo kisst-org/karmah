@@ -8,11 +8,11 @@ kube-exec::init-module() {
     declare-action ke   kube-exec         "execute a command on a pod of a resource"
     declare-action kei  kube-exec-it      "execute interactive command on a pod of a resource"
 
-    add-action-var kube-exec kube_exec_cmd cmd "" "command to run with kube-exec"
+    add-action-var kube-exec command -,cmd "command to run with kube-exec"
 }
 
 
-action::kube-exec()       { run-kubectl exec     $(calc-kube-resource pod) -- ${kube_exec_cmd:-ps aux}; }
+action::kube-exec()       { run-kubectl exec     $(calc-kube-resource pod) -- ${command:-ps aux}; }
 action::kube-env()        { run-kubectl exec     $(calc-kube-resource pod) -- sh -c env; }
 action::kube-uptime()     { run-kubectl exec     $(calc-kube-resource pod) -- uptime; }
 action::kube-exec-it()    { run-kubectl exec -it $(calc-kube-resource pod) -- sh; }

@@ -1,7 +1,11 @@
 bao-approle::init-module() {
+    require-modules bao  # for prepared vars
     add-module-summary "actions to work with bao approles and secret-id's"
 
-    local use_karmah_vars=bao_vault,secret_id
+    prepare-action-var ""  secret_id  -,sid "the secret id"
+    prepare-action-var ""  bao_policy_name  -,policy,pol "the name of the openbao policy"
+
+    local use_action_vars=bao_vault,secret_id
     declare-action bsl  bao-secret-id-list    "list all secret-id's for an approle"
     declare-action bsi  bao-secret-id-info    "lookup the details of a secret-id for an approle in bao"
     declare-action bsc  bao-secret-id-create  "create a new secret-id for an approle in bao"
@@ -12,7 +16,7 @@ bao-approle::init-module() {
     declare-action bri  bao-role-info      "lookup the info of an approle"
     declare-action brc  bao-role-create    "create a new approle"
 
-    local use_karmah_vars=bao_vault,bao_policy_name
+    local use_action_vars=bao_vault,bao_policy_name
     declare-action bpi  bao-policy-info    "lookup the details of a bao policy"
     declare-action bpc  bao-policy-create  "create a bao policy" \
        bao_policy_path
