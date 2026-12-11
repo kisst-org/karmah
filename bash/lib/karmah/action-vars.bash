@@ -61,9 +61,8 @@ add-action-var() {
     local opt; for opt in $opt_name ${shorts/,/ }; do
         action_option_vars[$act:$opt]="$varname"
         action_option_vars[:$opt]+=" $varname"
-        # TODO add-help-item "" $opt action-option:${opt} "$arg" "set action-var $varname"
     done
-    add-help-item "" $varname action-var:${varname} "" "$summary"
+    action_var_summary[$act:$varname]="$summary"
 }
 
 parse-if-action-var-option() {

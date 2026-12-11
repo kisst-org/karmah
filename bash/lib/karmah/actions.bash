@@ -197,20 +197,15 @@ show-help-about-action() {
     echo action $name: ${help_item_summary[$key]:-no summary}
     echo
     show-text-for-help-item $key
-    # type action::$name| grep run-actions
 
-    local keys=""
+    declare -a table=()
     local v; for v in ${action_vars[$name]:-}; do
         v=${v/:=*/}
-        local opt=${v//_/-}
-        keys+=" ${action_module[$name]}::action-var:${v}"
-        if [[ ! -z ${option_fallback[$opt]:-} ]]; then
-            echo fallback\(s\) for $v are ${option_fallback[$opt]}
-        fi
+        table+=("$v||${action_var_summary[$name:$v]:-no summary}")
     done
-    if [[ ! -z $keys ]]; then
+    if [[ ! -z $table ]]; then
         printf "action-vars for $name:\n"
-        show-help-items $keys
+        printf-table2 "  %col1   %col2\n" "||" "${table[@]}"
     fi
 
     if $(help-is-verbose); then
