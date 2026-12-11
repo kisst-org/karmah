@@ -116,3 +116,21 @@ show-help-items() {
         printf "  %-${slen}s %-${len}s   %s\n" "${help_item_short[$key]:-}" "$lname" "${help_item_summary[$key]}"
     done
 }
+
+printf-table2() {
+    local format="$1" sep="$2"; shift 2; items="$@"
+    local item str1 str2 len1=0 len2=0
+    for item in "${@}"; do
+        str1="${item/$sep*}"
+        str2="${item/*$sep}"
+        if (( $len1 < ${#str1} )); then len1=${#str1}; fi
+        if (( $len2 < ${#str2} )); then len2=${#str2}; fi
+    done
+    format=${format/\%col1/%-${len1}s}
+    format=${format/\%col2/%-${len2}s}
+    for item in "${@}"; do
+        str1="${item/$sep*}"
+        str2="${item/*$sep}"
+        printf "$format" "$str1" "$str2"
+    done
+}
