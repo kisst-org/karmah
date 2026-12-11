@@ -13,6 +13,7 @@ actions::declare-vars() {
 }
 
 actions::init-module() {
+    require-modules loggers options commands targets
     add-help-topic act action "show available actions"
     append-argparse-func parse-if-action
     append-argparse-func parse-if-action-var-option
@@ -21,8 +22,10 @@ actions::init-module() {
     action_param=:varname declare-action dpav debug-print-action-var "print a variable declaration for debugging purposes"
     add-flag-option P skip-pre-actions  "do not execute any pre-actions"
 
-    prepare-action-var m,msg message txt  "the text to be echoed"
-    action_param=:message declare-action e echo "echo an arbitrary message"
+    prepare-action-var -,msg,m message txt  "the text to be echoed"
+    # action_param=:message \
+    declare-action e echo "echo an arbitrary message"
+    use-action-vars - message
 }
 
 action::debug-print-action-var() { command::debug-print-var "$1"; }
@@ -95,7 +98,7 @@ strip-action-prefix() {
 parse-if-action() {
     local action=$(strip-action-prefix $1)
     local action_id=$action param_value
-    unset param_value
+    log-debug actions "parsing if-action $arg"
     if [[ $action == *:* ]]; then
         param_value=${action/*:/}
         action=${action/:*/}
