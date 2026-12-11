@@ -25,8 +25,8 @@ karmah::init-module() {
     climah_prog=karmah
     default_command=run-karmah-actions
     default_action=render
-    prepare-action-var "" karmah_klass name "defines extra vars and methods"
-    prepare-action-var "" disable_target bool  "flag to signal that the target should be skipped"
+    prepare-action-var - karmah_klass name "defines extra vars and methods"
+    prepare-action-var - disable_target bool  "flag to signal that the target should be skipped"
     add-value-option "" only-if     func "run target only if a function returns true"
     add-value-option "" skip-if     func "skip target if a function returns true"
     add-help-topic karvar karmah-var "show all karmah-vars"

@@ -1,8 +1,8 @@
 az-aks::init-module() {
     add-module-summary "helper actions to work with kubernetes"
-    prepare-action-var "" az_resource_group rg    "the azure resource group"
-    prepare-action-var "" az_aks_cluster    cl    "the azure AKS cluster"
-    prepare-action-var "" az_aks_nodepools  pools "the node pools in the AKS cluster"
+    prepare-action-var - az_resource_group rg    "the azure resource group"
+    prepare-action-var - az_aks_cluster    cl    "the azure AKS cluster"
+    prepare-action-var - az_aks_nodepools  pools "the node pools in the AKS cluster"
 
     local use_action_vars=az_resource_group,az_aks_cluster
 

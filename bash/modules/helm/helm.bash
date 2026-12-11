@@ -21,18 +21,18 @@ helm::init-module() {
     #add-value-option H force-helm-chart  chrt  "force to use a specific helm chart"
     add-flag-option "" force-pull "force pulling a helm chart if already exists" # TODO:
 
-    prepare-action-var "" json_path "path" "the path to show from helm values"
+    prepare-action-var - json_path "path" "the path to show from helm values"
     add-flag-option "" bg "run helm-update in the background"
 
-    prepare-action-var "" helm_value_files val      "a list of the values files"
-    prepare-action-var "" helm_chart val            "the chart to use"
-    prepare-action-var "" helm_chart_repo val       "the repository of the chart"
-    prepare-action-var "" helm_chart_version val    "the version of the chart"
-    prepare-action-var "" helm_chart_location val   "where the chart is stored, can be local, pulled, ..."
-    prepare-action-var "" helm_atomic_wait val      "deprecated"
-    prepare-action-var "" helm_release val          "the release name"
-    prepare-action-var "" helm_wait_timeout val     "the timeout waiting for an upgrade or install"
-    prepare-action-var "" helm_post_renderer val    "a post renderer to be run"
+    prepare-action-var - helm_value_files val      "a list of the values files"
+    prepare-action-var - helm_chart val            "the chart to use"
+    prepare-action-var - helm_chart_repo val       "the repository of the chart"
+    prepare-action-var - helm_chart_version val    "the version of the chart"
+    prepare-action-var - helm_chart_location val   "where the chart is stored, can be local, pulled, ..."
+    prepare-action-var - helm_atomic_wait val      "deprecated"
+    prepare-action-var - helm_release val          "the release name"
+    prepare-action-var - helm_wait_timeout val     "the timeout waiting for an upgrade or install"
+    prepare-action-var - helm_post_renderer val    "a post renderer to be run"
 }
 
 add-optional-helm-values-file() {

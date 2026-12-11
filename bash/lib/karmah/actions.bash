@@ -186,6 +186,25 @@ show-help-about-action() {
         printf-table2 "  %col1   %col2\n" "||" "${table[@]}"
     fi
 
+    declare -a table=()
+    # declare -p action_var_options
+    local v; for v in ${action_vars[$name]:-}; do
+        v=${v/:=*/}
+        local opts=""
+        local o; for o in ${action_var_options[$name:$v]}; do
+            if [[ ${#o} == 1 ]]; then
+                opts+=" -$o"
+            else
+                opts+=" --$o"
+            fi
+        done
+        table+=("$opts||set action-var $v")
+    done
+    if [[ ! -z $table ]]; then
+        printf "\noptions for $name:\n"
+        printf-table2 "  %col1   %col2\n" "||" "${table[@]}"
+    fi
+
     if $(help-is-verbose); then
         printf "Code:\n"
         type action::$name| tail -n +2
