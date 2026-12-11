@@ -73,6 +73,7 @@ parse-if-action() {
     if [[ $action == *:* ]]; then
         param_value=${action/*:/}
         action=${action/:*/}
+        action=${argparse_short_map[$action]:-$action}
         action_id=$action
     fi
     if [[ $action == *^* ]]; then
