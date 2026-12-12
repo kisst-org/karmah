@@ -60,9 +60,14 @@ set-action-var-value() {
     local varname=${vardef/=*/}
     local default_varname=default_$varname
     local found=false
-    local value=$(get-action-option-value $varname)
+    local value=$(get-action-param-value $action_id $varname)
+    if [[ -z $value ]]; then
+        value=$(get-action-option-value $varname)
+    fi
+# echo XXX $action_id, $varname, val=$value
     log-debug action.var "setting action-var $varname"
-    if $found; then :
+    if [[ ! -z $value ]]; then
+        found=true
     elif [[ ! -z $(get-action-var-from-env $varname) ]]; then
         value="$(get-action-var-from-env $varname)"
         found=true

@@ -1,12 +1,9 @@
 
 actions::declare-vars() {
-    declare -g tmp=false
+    # declare -g tmp=false  # TODO: seems unneeded
     declare -g action_list=""
     declare -gA action_module=()
     declare -gA action_uses_unknown_args=()
-    declare -gA action_param_name=()
-    declare -gA action_param_optional=()
-    declare -gA action_option_value=()
     declare -gA action_count_map=()
     declare -g last_added_action
     declare -g last_parsed_action_id
@@ -17,19 +14,18 @@ actions::init-module() {
     add-help-topic act action "show available actions"
     append-argparse-func parse-if-action
     help_level=expert
-    prepare-action-var "" varname name "the variable name"
-    action_param=:varname declare-action dpav debug-print-action-var "print a variable declaration for debugging purposes"
+    # action_param=:varname \
+    declare-action dpav debug-print-action-var "print a variable declaration for debugging purposes"
     add-flag-option P skip-pre-actions  "do not execute any pre-actions"
 
-    # action_param=:message \
     declare-action e echo "echo an arbitrary message"
-    add-action-var - message msg,m  "the text to be echoed"
-    # use-action-vars - message=---
+    add-action-var   -  message msg,m  "the text to be echoed as option or var"
+    add-action-param - :message        "the text to be echoed as optional parameter"
 }
 
 action::debug-print-action-var() { command::debug-print-var "$1"; }
 action::echo() {
-    echo $(get-action-option-value message)
+    echo $message
     action_already_run[echo]=false # will be asked again if ask is run multiple times
 }
 
@@ -88,28 +84,7 @@ parse-if-action() {
     action_list+=" $action_id"
     last_parsed_action_id=$action_id
     argparse_parse_count=1
-    if [[ -v action_param_name[$action] ]]; then
-        local param_name=${action_param_name[$action]}
-        if ${action_param_optional[$action]:-false}; then
-            if [[ -v param_value ]]; then
-                log-debug actions.param "setting optional param $param_name for action $action_id to \"$param_value\""
-                action_option_value[param:$action_id:$param_name]="$param_value"  # TODO: this is not really an option
-            fi
-        else
-            if [[  -v param_value ]]; then
-                log-debug actions.param "setting mandatory param $param_name for action $action_id to \"$param_value\""
-            else
-                if [[ $# -lt 2 ]]; then
-                    log-error action "expected a parameter ${action_param_name[$action]} for action $action"
-                    action_option_value[param:$action_id:$param_name]="$param_value" # TODO: this is not really an option
-                else
-                    log-debug actions.param "setting mandatory param $param_name for action $action_id to arg \"$param_value\""
-                    argparse_parse_count=2
-                    action_option_value[param:$action_id:$param_name]="$2" # TODO: this is not really an option
-                fi
-            fi
-        fi
-    fi
+    parse-action-param "$@"
     if ${action_uses_unknown_args[$action]:-false}; then
         ignore_unknown_args=true
     fi
