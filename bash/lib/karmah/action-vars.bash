@@ -51,7 +51,12 @@ add-action-var() {
         action_option_value[default:$varname]="${vdef/*=/}"  # TODO: this is not really an option
     fi
     action_vars[$act]+=" $varname"
-    add-action-option $act $varname "$options" "$summary"  # TODO: do we always want these options
+    if [[ ! -z $options && $options != - ]]; then
+        if [[ $options == =* ]]; then
+            options=${varname//_/-}${options#=}
+        fi
+        add-action-option $act $varname "$options" "$summary"
+    fi
     action_var_summary[$act:$varname]="$summary"
 }
 

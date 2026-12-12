@@ -22,7 +22,7 @@ show-help-about-action() {
     # declare -p action_var_options
     local opt; for opt in ${action_options[$name]:-}; do
         local opts=""
-        local o; for o in ${opt//_/-} ${action_option_shorts[$name:$opt]//,/ }; do
+        local o; for o in ${action_option_shorts[$name:$opt]//,/ }; do
             if [[ ${#o} == 1 ]]; then
                 opts+=" -$o"
             else
