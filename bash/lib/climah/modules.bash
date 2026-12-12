@@ -4,6 +4,8 @@ init-module-system() {
     declare -gA module_loaded=()
     declare -gA module_disabled=()
     declare -gA module_summary=()
+    declare -gA module_parent=()
+    declare -gA module_children=()
     declare -g all_modules=""
     declare -gA module_help_level=()
     : ${default_module_help_level:=basic}
@@ -35,6 +37,13 @@ require-modules() {
     done
 }
 
+init-parent-module() {
+    local parent=$1
+    module_parent[$module]=$parent
+    module_children[$parent]+=" $module"
+    init-module $parent
+}
+
 add-module-help() { add-module-summary "$@"; } # TODO: deprecated
 add-module-summary() {
     local summary="${1:-info about module $module}" key
@@ -43,20 +52,15 @@ add-module-summary() {
 }
 
 show-related-modules() {
-    local name=$1
-    local found=false m
-    for m in $all_modules; do
-        if [[ $m == $name* && $m != $name ]]; then found=true; fi
-    done
-    if $found; then
-        echo
-        echo related modules:
-        for m in $all_modules; do
-            if [[ $m == $name* && $m != $name ]]; then
-                printf "  %-20s %s\n" $m "${module_summary[$m]:-}"
-            fi
-        done
+    local module=$1
+    if [[ -z ${module_children[$module]:-} && -z ${module_parent[$module]:-} ]];
+        then return
     fi
+    echo
+    echo related modules:
+    for m in ${module_parent[$module]:-} ${module_children[$module]:-}; do
+        printf "  %-20s %s\n" $m "${module_summary[$m]:-}"
+    done
 }
 
 show-help-about-module() {

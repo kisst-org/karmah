@@ -1,5 +1,5 @@
 kube-secret::init-module() {
-    require-modules kube
+    init-parent-module kube
     add-module-summary "actions to work with kubernetes secrets"
     declare-action ksu  kube-secret-update      "update or create a kubernetes secret (kubectl apply)"
     declare-action ""   kube-secret-delete      "delete a kubernetes secret (kubectl delete)"

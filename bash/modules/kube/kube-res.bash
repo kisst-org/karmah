@@ -1,5 +1,5 @@
 kube-res::init-module() {
-    require-modules kube
+    init-parent-module kube
     add-module-summary "actions for generic resources"
     local use_action_vars=kube_cluster,kube_namespace,kube_resource=default
 

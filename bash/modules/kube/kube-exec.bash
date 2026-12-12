@@ -1,5 +1,5 @@
 kube-exec::init-module() {
-    require-modules kube
+    init-parent-module kube
     add-module-summary "actions to execute commands on a pod"
     local use_action_vars=kube_cluster,kube_namespace,kube_resource=default
 

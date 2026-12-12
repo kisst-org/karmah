@@ -1,5 +1,5 @@
 kube-work::init-module() {
-    require-modules kube
+    init-parent-module kube
     add-module-summary "actions to manage workloads, e.g. pods or deployments"
     local use_action_vars=kube_cluster,kube_namespace,kube_resource=default
     declare-action KS   kube-scale        "scale resource(s) without changing source or deployment files"
