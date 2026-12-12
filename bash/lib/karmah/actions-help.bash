@@ -20,17 +20,16 @@ show-help-about-action() {
 
     declare -a table=()
     # declare -p action_var_options
-    local v; for v in ${action_vars[$name]:-}; do
-        v=${v/:=*/}
+    local opt; for opt in ${action_options[$name]:-}; do
         local opts=""
-        local o; for o in ${action_var_options[$name:$v]}; do
+        local o; for o in ${opt//_/-} ${action_option_shorts[$name:$opt]//,/ }; do
             if [[ ${#o} == 1 ]]; then
                 opts+=" -$o"
             else
                 opts+=" --$o"
             fi
         done
-        table+=("$opts||set action-var $v")
+        table+=("$opts <arg>||${action_option_summary[$name:$opt]}")
     done
     if [[ ! -z $table ]]; then
         printf "\noptions for $name:\n"
