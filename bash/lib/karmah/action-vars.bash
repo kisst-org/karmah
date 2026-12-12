@@ -6,27 +6,37 @@ action-var::declare-vars() {
     declare -gA action_var_mandatory=()
     declare -gA action_var_summary=()
     # the vars below are "prepared", and will be used in use-action-var
-    # the key is only a varname
+    # the key is module:varname
     declare -gA action_var_prepared_summary=()
     declare -gA action_var_prepared_options=()
 }
 
 prepare-action-var() {
     local shorts=$1 var=$2 summary="${3:-TODO when missing}"
-    action_var_prepared_summary[$var]="$summary"
-    action_var_prepared_options[$var]="${shorts}"
+    action_var_prepared_summary[$module:$var]="$summary"
+    action_var_prepared_options[$module:$var]="${shorts}"
 }
 
 use-action-vars() {
     local action=$1; vars=${2:-}
     local vdef; for vdef in ${vars//,/ }; do
         local varname=${vdef/=*}
-        if [[ -v action_var_prepared_options[$varname] ]]; then
-            local options=${action_var_prepared_options[$varname]}
-            local summary="${action_var_prepared_summary[$varname]}"
-            add-action-var $action "$vdef" "$options" "$summary"
-        else
-            log-warn actions.var "unprepared var $varname for action $action"
+        local modules="$module ${module_parent[$module]:-}"
+        if [[ $varname == *:* ]]; then # explicit module:varname
+            modules=${varname/:*/}
+            varname=${varname/*:/}
+        fi
+        local found=false
+        local mod; for mod in $modules; do
+            if [[ ! -z ${action_var_prepared_options[$mod:$varname]:-} ]]; then
+                local options=${action_var_prepared_options[$mod:$varname]}
+                local summary="${action_var_prepared_summary[$mod:$varname]}"
+                add-action-var $action "$vdef" "$options" "$summary"
+                found=true
+            fi
+        done
+        if ! $found; then
+            log-warn actions.var "unprepared var $varname for action $action in modules $modules"
         fi
     done
 }

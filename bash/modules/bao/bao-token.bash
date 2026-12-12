@@ -1,4 +1,5 @@
 bao-token::init-module() {
+    init-parent-module bao  # for prepared vars
     add-module-summary "actions to work with bao tokens"
 
     local use_action_vars=bao_vault

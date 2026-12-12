@@ -1,5 +1,6 @@
 
 bao-mirror::init-module() {
+    init-parent-module bao  # for prepared vars
     add-module-summary "actions to copy and compare keys in two bao vaults"
 
     prepare-action-var =  bao_keys         "selection of keys to be used"

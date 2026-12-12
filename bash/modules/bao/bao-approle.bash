@@ -1,5 +1,5 @@
 bao-approle::init-module() {
-    require-modules bao  # for prepared vars
+    init-parent-module bao  # for prepared vars
     add-module-summary "actions to work with bao approles and secret-id's"
 
     prepare-action-var =  secret_id  -,sid "the secret id"
