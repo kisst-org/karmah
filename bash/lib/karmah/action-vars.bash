@@ -25,6 +25,7 @@ use-action-vars() {
         if [[ $varname == *:* ]]; then # explicit module:varname
             modules=${varname/:*/}
             varname=${varname/*:/}
+            vdef=${vdef/*:/}
         fi
         local found=false
         local mod; for mod in $modules; do
@@ -40,7 +41,6 @@ use-action-vars() {
         fi
     done
 }
-# set-action-var-default   prompt "do you want to continue, yes or no?"
 
 # syntax: add-action-var action varname[=default] options summary
 # options=-         # use varname as option
