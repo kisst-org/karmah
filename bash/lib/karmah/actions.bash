@@ -16,21 +16,20 @@ actions::init-module() {
     require-modules loggers options commands targets
     add-help-topic act action "show available actions"
     append-argparse-func parse-if-action
-    append-argparse-func parse-if-action-var-option
     help_level=expert
     prepare-action-var "" varname name "the variable name"
     action_param=:varname declare-action dpav debug-print-action-var "print a variable declaration for debugging purposes"
     add-flag-option P skip-pre-actions  "do not execute any pre-actions"
 
-    prepare-action-var -,msg,m message txt  "the text to be echoed"
-    action_param=:message \
+    # action_param=:message \
     declare-action e echo "echo an arbitrary message"
-    use-action-vars - message=---
+    add-action-option - message msg,m  "the text to be echoed"
+    # use-action-vars - message=---
 }
 
 action::debug-print-action-var() { command::debug-print-var "$1"; }
 action::echo() {
-    echo $message
+    echo $(get-action-option-value message)
     action_already_run[echo]=false # will be asked again if ask is run multiple times
 }
 

@@ -4,10 +4,7 @@ action-var::declare-vars() {
     declare -gA action_vars=()
     # the vars below will use $action:$varname as key
     declare -gA action_var_mandatory=()
-    declare -gA action_var_options=()
     declare -gA action_var_summary=()
-    declare -gA action_var_options=()
-    declare -gA action_option_exists=()
     # the vars below are "prepared", and will be used in use-action-var
     # the key is only a varname
     declare -gA action_var_prepared_summary=()
@@ -54,62 +51,8 @@ add-action-var() {
         action_option_value[default:$varname]="${vdef/*=/}"  # TODO: this is not really an option
     fi
     action_vars[$act]+=" $varname"
-    local opt; for opt in ${options//,/ }; do
-        if [[ $opt == - ]]; then opt=${varname//_/-}; fi
-        action_var_options[$act:$varname]+=" $opt"
-        action_option_exists[$opt]=true
-    done
+    # TODO add-action-option $varname "$options" "$summary"
     action_var_summary[$act:$varname]="$summary"
-}
-
-parse-if-action-var-option() {
-    local arg="$1"
-    log-debug actions.var "parsing if-action-var $arg"
-    local key # to store in option_value
-    # format is optdef[=value]
-    local optdef=${arg/=*/}      # strip into optdef
-    local value=${arg#$optdef}   #       and  =value
-    case $arg in
-        --*) optdef=${optdef#--}; key=$optdef;;
-        -*)  optdef=${optdef#-} ; key=$optdef;;
-        ^*)  optdef=${optdef#^} ; key=$last_parsed_action_id:$optdef;;
-        *)   return;;
-    esac
-    # format is [(module|act[^id]):]optname
-    local opt_name act_or_mod
-    case $optdef in
-        *^*:*) opt_name=${optdef/*:}; act_or_mod=${optdef/^*/}; act_id=${optdef/:*/};;
-        *:*)   opt_name=${optdef/*:}; act_or_mod=${optdef/:*/};;
-        *)     opt_name=$optdef;
-    esac
-    if [[ -v act_or_mod ]]; then  # check if valid action or module
-        local action=${argparse_short_map[$act_or_mod]:-$act_or_mod}
-        if   [[ -v action_module[$action] ]]; then
-            log-verbose actions.var "option $arg is option for action $action"
-            if [[ $action != $act_or_mod ]]; then
-                key=${key/$act_or_mod/$action} # change the key to use full action name
-            fi
-            # TODO check if this action has this option???
-        elif [[ -v module_loaded[$act_or_mod] ]]; then
-            log-verbose actions.var "option $arg is option for module $act_or_mod"
-            # TODO check if any action in this module has this option????
-        else
-            log-debug actions.var "option $arg is not recognized as valid action-option"
-            return
-        fi
-    elif ${action_option_exists[$opt_name]}; then
-        log-debug actions.var "option $arg is generic option"
-    fi
-    argparse_parse_count=1
-    if [[ -z $value ]]; then
-        value="$2"
-        argparse_parse_count=2
-    else
-        value=${value#=}
-    fi
-    log-verbose actions.var "setting action-var-option $key to \"$value\""
-    action_option_value[$key]="$value"
-
 }
 
 set-action-var-value() {
