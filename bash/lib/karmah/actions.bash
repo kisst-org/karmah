@@ -23,7 +23,7 @@ actions::init-module() {
 
     # action_param=:message \
     declare-action e echo "echo an arbitrary message"
-    add-action-option - message msg,m  "the text to be echoed"
+    add-action-var - message msg,m  "the text to be echoed"
     # use-action-vars - message=---
 }
 

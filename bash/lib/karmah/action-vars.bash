@@ -51,27 +51,16 @@ add-action-var() {
         action_option_value[default:$varname]="${vdef/*=/}"  # TODO: this is not really an option
     fi
     action_vars[$act]+=" $varname"
-    # TODO add-action-option $varname "$options" "$summary"
+    add-action-option $act $varname "$options" "$summary"  # TODO: do we always want these options
     action_var_summary[$act:$varname]="$summary"
 }
 
 set-action-var-value() {
     local vardef=$1
     local varname=${vardef/=*/}
-    local key value found=false
-    # TODO prefix param
-    local prefix; for prefix in param:$action_id: $action_id: $action: ${action_module[$action]}: ""; do
-        local opt; for opt in ${varname} ${action_var_options[$action:$varname]:-}; do
-            key=$prefix$opt
-            if [[ -v action_option_value[$key] ]]; then
-                value=${action_option_value[$key]}
-                found=true
-                log-debug actions.var "found $key"
-                break 2
-            fi
-        done
-    done
     local default_varname=default_$varname
+    local found=false
+    local value=$(get-action-option-value $varname)
     log-debug action.var "setting action-var $varname"
     if $found; then :
     elif [[ ! -z $(get-action-var-from-env $varname) ]]; then

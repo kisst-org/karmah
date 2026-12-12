@@ -89,6 +89,7 @@ get-action-option-value() {
             if [[ -v action_option_value[$key] ]]; then
                 log-debug actions.opt "found option value $key for $action_id:$full_option_name"
                 echo "${action_option_value[$key]}"
+                found=true # TODO ugly hack needed for set-action-var
                 return
             fi
         done
