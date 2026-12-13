@@ -86,6 +86,28 @@ An action can be augmented with action-vars and action-options, using
 ```
 There is a special `prepare-...` and `use-...` mechanism for reusing the same action-vars for many actions.
 
+
+# action options
+
+- optional values for an action
+- documents options used by an action
+- can be used by action var
+- can be used with `$(get-action-opt optname)`
+- ??? maybe set a var???
+- action flag needs design, e.g.
+  - `--yes`
+  - `--terminal-pane`, `--pane` `--tp`
+
+Questions:
+- do we want normal cli options per action, e.g. `--deploy:verbose`????
+- what to de with subactions like `deploy_actions`, and `helm-update`
+
+
+# action param
+
+can be passed as argument `$1` or as `local var`
+needs design
+
 # action vars
 An action var describes the desired input (as bash vars) for an action.
 Typically these vars defined in the karmah.
@@ -175,6 +197,8 @@ There are some special mechanism for vars per target:
     - `secret_value` can be read with a `bao` action, and then store with a `kube-secret` action
   - these will typically only be used by very specific actions
 
+ Is there a use case for target_var_default....?????
+
 
 # no specific target options
 
@@ -186,6 +210,35 @@ Some options are specific for (all) targets
 - `--skip-if <func>` will skip a target if the function returns `true`
 - `--only-if <func>` will skip a target if the function does not return `true`
 This option is evaluated after the karmah is initialized, because this may influence the function
+
+
+# prepared vars
+
+prepare-action-var = helm_release val
+prepare-action-var =,g  grep            pat
+prepare-action-var = ttl                     duration
+
+prepare-action-option
+prepare-action-flag
+
+action_option_is_flag
+
+use-prepared-action-vars kube:kube_cluster,...
+
+
+Module: common-action-vars: uniforme summary en shorts
+module_alias=common??? better be explicite
+prepare-action-var common:grep
+- output o
+- grep g
+- timeout
+- message m
+- text t
+- bg,
+- token
+prepared_action_vars_modules_path???
+
+
 
 
 # order of actions, targets and options
@@ -224,3 +277,20 @@ Instead of using an index of the action, you can also specify a specific action 
 ```
 ./karmah apps/petshop/tst KS^fe KS^be --KS^fe:resource fe --KS^fe:replicas=1 --KS^be:resource be --KS^be:replicas=5
 ```
+
+
+
+# detailed flow
+forall targets
+- init-target-func,
+  - load karmah file
+  - karmah klass init
+- check target_skip var
+- check skip-if
+- check only-if
+- local target_local_vars
+- check mandatory vars
+- run-target-func
+- check abort
+- cleanup-func
+- unset target_unset_vars?
