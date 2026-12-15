@@ -21,18 +21,18 @@ helm::init-module() {
     #add-value-option H force-helm-chart  chrt  "force to use a specific helm chart"
     add-flag-option "" force-pull "force pulling a helm chart if already exists" # TODO:
 
-    prepare-action-var = json_path "path" "the path to show from helm values"
     add-flag-option "" bg "run helm-update in the background"
 
-    prepare-action-var = helm_value_files val      "a list of the values files"
-    prepare-action-var = helm_chart val            "the chart to use"
-    prepare-action-var = helm_chart_repo val       "the repository of the chart"
-    prepare-action-var = helm_chart_version val    "the version of the chart"
-    prepare-action-var = helm_chart_location val   "where the chart is stored, can be local, pulled, ..."
-    prepare-action-var = helm_atomic_wait val      "deprecated"
-    prepare-action-var = helm_release val          "the release name"
-    prepare-action-var = helm_wait_timeout val     "the timeout waiting for an upgrade or install"
-    prepare-action-var = helm_post_renderer val    "a post renderer to be run"
+    prepare-action-var json_path      =,path,p   "the path to show from helm values "
+    prepare-action-var value_files    =   "a list of the values files"
+    prepare-action-var chart          =   "the chart to use"
+    prepare-action-var chart_repo     =   "the repository of the chart"
+    prepare-action-var chart_version  =   "the version of the chart"
+    prepare-action-var chart_location =   "where the chart is stored, can be local, pulled, ..."
+    prepare-action-var atomic_wait    =   "deprecated"
+    prepare-action-var release        =   "the release name"
+    prepare-action-var wait_timeout   =   "the timeout waiting for an upgrade or install"
+    prepare-action-var post_renderer  =   "a post renderer to be run"
 }
 
 add-optional-helm-values-file() {
@@ -46,12 +46,12 @@ add-optional-helm-values-file() {
 }
 
 calc-helm-chart-options() {
-    case ${helm_chart_location:-local} in
-        local)   echo $helm_chart;;
-        remote)  echo "$helm_chart_name --repo $helm_chart_repo  --version $helm_chart_version";;
-        oci)     echo "$helm_chart_oci --version $helm_chart_version";;
-        pulled)  echo helm/charts/$helm_chart_name-$helm_chart_version ;;
-        *) log-error helm "unknow helm_chart_location $helm_chart_location"; exit 1;;
+    case ${chart_location:-local} in
+        local)   echo $chart;;
+        remote)  echo "$chart_name --repo $chart_repo  --version $chart_version";;
+        oci)     echo "$chart_oci --version $chart_version";;
+        pulled)  echo helm/charts/$chart_name-$chart_version ;;
+        *) log-error helm "unknown chart_location $chart_location"; exit 1;;
     esac
 }
 
@@ -63,14 +63,14 @@ run-helm-simple() {
 
 run-helm() {
     local subcmd=$1 args=${@:2}
-    # : ${helm_release:=$(basename $target_name)} # TODO: remove
+    # : ${release:=$(basename $target_name)} # TODO: remove
     local opts="$(helm-cluster-options)"
-    opts+=" $helm_release"
+    opts+=" $release"
     opts+=" $(calc-helm-chart-options)"
-    if [[ ! -z ${helm_post_renderer:-} ]]; then
-        opts+=" --post-renderer ${helm_post_renderer}"
+    if [[ ! -z ${post_renderer:-} ]]; then
+        opts+=" --post-renderer ${post_renderer}"
     fi
-    local f; for f in ${helm_value_files[@]}; do
+    local f; for f in ${value_files[@]}; do
         opts+=" -f ${f}";
     done
     run-verbose-cmd helm $subcmd $opts $args
@@ -78,8 +78,8 @@ run-helm() {
 
 action::helm-pull() {
     local force_pull=$(get-option-value force-pull false)
-    local dir=helm/charts/$helm_chart_name-$helm_chart_version
-    log-info helm "helm-pull for $helm_chart_name $helm_chart_version to $dir"
+    local dir=helm/charts/$chart_name-$chart_version
+    log-info helm "helm-pull for $chart_name $chart_version to $dir"
     if [[ -d $dir ]]; then
         if ${force_pull}; then
             log-verbose helm "$dir already exists, removing it"
@@ -89,12 +89,12 @@ action::helm-pull() {
             return 0
         fi
     fi
-    local tarfile=tmp/helm-charts/$helm_chart_name-$helm_chart_version.tgz
+    local tarfile=tmp/helm-charts/$chart_name-$chart_version.tgz
     if [[ -f $tarfile && ${force_pull} == false ]]; then
         log-verbose helm "$tarfile already exists, skipping helm-pull (use --force-pull to override)"
     else
         run-verbose-cmd mkdir -p $(dirname $tarfile)
-        local cmd="helm pull --repo ${helm_chart_repo} ${helm_chart_name} --version ${helm_chart_version} --destination $(dirname $tarfile)"
+        local cmd="helm pull --repo ${chart_repo} ${chart_name} --version ${chart_version} --destination $(dirname $tarfile)"
         run-verbose-cmd ${cmd}
     fi
     run-verbose-cmd mkdir -p $dir
@@ -112,14 +112,14 @@ action::helm-upgrade() {
     # always is needed, if previously rendered, diffed to other manifest_dir
     run-pre-actions update,always:render,always:helm-diff,always:ask
     local bg=$(get-option-value bg false)
-    log-info helm "helm-upgrade release $helm_release"
-    : ${helm_atomic_wait:=--wait --rollback-on-failure --timeout ${helm_wait_timeout:-4m}}
+    log-info helm "helm-upgrade release $release"
+    : ${atomic_wait:=--wait --rollback-on-failure --timeout ${wait_timeout:-4m}}
     if $bg; then
         climah_wait_for_jobs="fg %%"
         log-info helm "Putting helm upgrade in background job, so commands like kube-log or kube-watch kan run"
-        run-helm upgrade --install ${helm_atomic_wait} &
+        run-helm upgrade --install ${atomic_wait} &
     else
-        run-helm upgrade --install --create-namespace ${helm_atomic_wait}
+        run-helm upgrade --install --create-namespace ${atomic_wait}
     fi
     local old_to_dir=${to_dir:-}
     local to_dir="${deploy_dir:-deployed/manifests}"
@@ -138,13 +138,13 @@ action::helm-install() {
 action::helm-uninstall() {
     run-pre-actions ask # helm-diff-delete,ask
     log-info helm "helm-uninstall for $target_name"
-    : ${helm_atomic_wait:=--wait --rollback-on-failure --timeout ${helm_wait_timeout:-4m}}
+    : ${atomic_wait:=--wait --rollback-on-failure --timeout ${wait_timeout:-4m}}
     local default_cmd="helm uninstall"
-    run-helm uninstall ${helm_atomic_wait}
+    run-helm uninstall ${atomic_wait}
 }
 
 action::helm-get-manifests() {
-    local release=${helm_release:=$(basename $target_name)}
+    local release=${release:=$(basename $target_name)}
     log-info helm "helm-get-manifests from helm release ${release} in namespace $kube_namespace to ${manifest_dir}"
     run-verbose-cmd rm -rf ${manifest_dir}
     run-verbose-cmd mkdir -p ${manifest_dir}
@@ -152,18 +152,18 @@ action::helm-get-manifests() {
 }
 
 action::helm-ls()       { run-helm-simple ls; }
-action::helm-history()  { run-helm-simple history $helm_release; }
-action::helm-get-values() { run-helm-simple get values $helm_release $argparse_remaining_args; }
+action::helm-history()  { run-helm-simple history $release; }
+action::helm-get-values() { run-helm-simple get values $release $argparse_remaining_args; }
 action::helm-get-diff() { action::helm-diff; } # TODO: deprecated
 action::helm-diff() {
     run-pre-actions render
     # do a check status to see if the release exists
-    local release=${helm_release:=$(basename $target_name)}
+    local release=${release:=$(basename $target_name)}
     log-debug helm "checking for helm release ${release} in namespace $kube_namespace"
     ignore_cmd_exit_code=true
     run-verbose-cmd helm status $release $(helm-cluster-options) >/dev/null
     if [[ ${cmd_exit_code:-0} != 0 ]] ; then
-        log-info helm "helm release $helm_release does not yet exist in namespace $kube_namespace, skipping helm-diff"
+        log-info helm "helm release $release does not yet exist in namespace $kube_namespace, skipping helm-diff"
         return 0;
     fi
 
@@ -188,7 +188,7 @@ render-helm() {
 action::helm-import() {
     log-info helm "helm-import for $target_name"
     # based on https://github.com/jzbruno/helm-import/blob/main/helm-import.sh
-    run-helm template \| run-kubectl annotate -f- "meta.helm.sh/release-name=${helm_release}" "meta.helm.sh/release-namespace=${kube_namespace}" --overwrite || true
+    run-helm template \| run-kubectl annotate -f- "meta.helm.sh/release-name=${release}" "meta.helm.sh/release-namespace=${namespace}" --overwrite || true
     run-helm template \| run-kubectl label -f- "app.kubernetes.io/managed-by=Helm" --overwrite || true
 }
 
@@ -197,11 +197,11 @@ action::helm-import() {
 helm-get-path-value() {
     local path=$1
     local f result=""
-    if [[ -f ${helm_chart}/values.yaml ]]; then
+    if [[ -f ${chart}/values.yaml ]]; then
         # TODO: this only works for local charts
-        local helm_chart_values_file=${helm_chart}/values.yaml
+        local chart_values_file=${chart}/values.yaml
     fi
-    for f in ${helm_chart_values_file:-} ${helm_value_files[@]}; do
+    for f in ${chart_values_file:-} ${value_files[@]}; do
         local val=$(yq $path $f)
         if [[ $val != null ]]; then result=$val; fi
     done
@@ -229,7 +229,7 @@ helm-cluster-options() {
 }
 
 action::helm-chart-version-message() {
-    local version=$(grep ^version: $helm_chart/Chart.yaml)
-    log-verbose helm "adding to git-message \"$helm_chart $version\""
-    git-add-message "$helm_chart $version"
+    local version=$(grep ^version: $chart/Chart.yaml)
+    log-verbose helm "adding to git-message \"$chart $version\""
+    git-add-message "$chart $version"
 }

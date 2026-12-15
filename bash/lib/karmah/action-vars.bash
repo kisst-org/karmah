@@ -14,7 +14,7 @@ action-var::declare-vars() {
 }
 
 prepare-action-var() {
-    local shorts=$1 var=$2 summary="${3:-TODO when missing}"
+    local var=$1 shorts=$2 summary="${3:-TODO when missing}"
     if [[ ! $var == *:* ]]; then
         var=$package:$var
     fi
