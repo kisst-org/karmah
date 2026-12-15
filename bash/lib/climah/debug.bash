@@ -1,12 +1,17 @@
 
 debug::init-module() {
+    add-module-summary "some useful stuff when debugging"
     append-argparse-func parse-if-debug-option
     help_level=expert
-    # TODO add as normal options for help???
-    add-command dpv debug-print-var "" "print a var"
+    # TODO: commands do not yet use parameters
+    add-command dpv debug-print-vars "" "print a var"
+    add-command dpa debug-print-arr  "" "print an array in readable format"
 }
 
-command::debug-print-var() {
+dbg() { echo DEBUG >/dev/stderr $@; }
+dbg-map() { declare -p $1 | sed 's/\[/\n\[/g' |sort; }
+
+command::debug-print-vars() {
     local var; for var in "$@"; do
         if [[ -v $var ]]; then
             declare -p $var
@@ -15,6 +20,7 @@ command::debug-print-var() {
         fi
     done
 }
+command::debug-print-arr() { dbg-map $1; }
 
 parse-pre-init-debug() {
     declare -g debug_init_phase=true
@@ -41,6 +47,3 @@ parse-if-debug-option() {
         --debug-init-trace)   _set-init-debug-level trace;;
     esac
 }
-
-dbg() { echo DEBUG >/dev/stderr $@; }
-dbg-map() { declare -p $1 | sed 's/\[/\n\[/g' |sort; }
