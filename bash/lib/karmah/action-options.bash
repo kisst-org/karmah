@@ -57,9 +57,10 @@ parse-if-action-option() {
     local key=$opt_name
     if [[ -v act_id ]]; then
         log-debug actions.opt "option $arg is action_id option $key"
-        key=${act_id/^*}
-    elif [[ -v act_prefix ]]; then
-        key=${argparse_short_map[$act_prefix]:-$act_prefix}
+        key=${act_id/*^/}
+    fi
+    if [[ -v act_prefix ]]; then
+        # key=${argparse_short_map[$act_prefix]:-$act_prefix}
         log-debug actions.opt "option $arg is action/prefix specific option $key"
     else
         log-debug actions.opt "option $arg is generic option $key"
