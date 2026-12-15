@@ -1,8 +1,8 @@
 kube::init-module() {
     add-module-summary "helper actions to work with kubernetes"
-    prepare-action-var cluster,cl      cluster   "the kubernetes cluster to be used"
-    prepare-action-var namespace,ns    namespace "the kubernetes namespace to be used"
-    prepare-action-var resource,res,r  resource  "the kubernetes resource to be used"
+    prepare-action-var cl      cluster   "the kubernetes cluster to be used"
+    prepare-action-var ns    namespace "the kubernetes namespace to be used"
+    prepare-action-var res,r  resource  "the kubernetes resource to be used"
     local use_action_vars=kube:cluster,kube:namespace,kube:resource=default
 
     declare-action k   kubectl            "generic kubectl in the right cluster and namespace of all targets"
