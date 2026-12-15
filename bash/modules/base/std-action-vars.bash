@@ -25,6 +25,7 @@ action::echo() {
 }
 
 action::ask() {
+    action_already_run[ask]=false # will be asked again if ask is run multiple times
     if $yes; then
         log-info deploy "ask skipped, because --yes is specified"
         return 0
@@ -35,5 +36,4 @@ action::ask() {
         log-info deploy 'Stopping karmah'
         exit 1
     fi
-    action_already_run[ask]=false # will be asked again if ask is run multiple times
 }
