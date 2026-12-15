@@ -30,8 +30,10 @@ add-action-option() {
     action_options[$act]+=" $opt"
     action_option_shorts[$act:$opt]="$shorts"
     action_option_summary[$act:$opt]="$summary"
-    local key; for key in $opt $act:$opt $prefix:$opt; do
-        action_option_exists[$key]=true
+    local o; for o in $opt ${shorts//,/ }; do
+        local key; for key in $o $act:$o $prefix:$o; do
+            action_option_exists[$key]=true
+        done
     done
 }
 
@@ -60,7 +62,7 @@ parse-if-action-option() {
         key=${argparse_short_map[$act_prefix]:-$act_prefix}
         log-debug actions.opt "option $arg is action/prefix specific option $key"
     else
-        log-debug actions.opt "option $arg is generic option $valke"
+        log-debug actions.opt "option $arg is generic option $key"
     fi
     if ! ${action_option_exists[$key]:-false}; then
         return

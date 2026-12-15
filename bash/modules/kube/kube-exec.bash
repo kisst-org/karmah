@@ -8,7 +8,7 @@ kube-exec::init-module() {
     declare-action ke   kube-exec         "execute a command on a pod of a resource"
     declare-action kei  kube-exec-it      "execute interactive command on a pod of a resource"
 
-    add-action-var kube-exec command -,cmd "command to run with kube-exec"
+    add-action-var kube-exec command cmd "command to run with kube-exec"
 }
 
 
