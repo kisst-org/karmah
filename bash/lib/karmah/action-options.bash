@@ -24,9 +24,9 @@ add-action-option() {
         act=$last_added_action
     fi
     local is_flag=false
-    if [[ $opt == %* ]]; then
+    if [[ $shorts == %* ]]; then
         is_flag=true
-        opt=${opt#%}
+        shorts=${shorts#%}
     fi
     local prefix=$package
     if [[ $opt == *:* ]]; then

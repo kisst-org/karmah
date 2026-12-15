@@ -2,28 +2,7 @@
 deploy::init-module() {
     add-module-summary "actions to work with deploy/plan"
     declare-action  D deploy "render to deployed/manifests and optionally deploy to kubernetes"
-    add-func-option y yes "" "do not ask for confirmation (with ask, deploy, ...)"
-    help_level=expert
     declare-action p  plan   "show what deploy action would do"
-    declare-action "" ask    "ask for confirmation (unless --yes is specified)"
-    # add-action-var - prompt msg "specify a prompt"
-    yes_arg=""
-}
-
-option::yes() { yes_arg="--yes"; }
-
-action::ask() {
-    if [[  $yes_arg == --yes ]]; then
-        log-info deploy "ask skipped, because --yes is specified"
-        return 0
-    fi
-    local answer
-    read -p "do you want to continue [y/N]? " answer
-    if [[ "${answer}" != y ]] ;then
-        log-info deploy "Stopping karmah"
-        exit 1
-    fi
-    action_already_run[ask]=false # will be asked again if ask is run multiple times
 }
 
 action::deploy() {

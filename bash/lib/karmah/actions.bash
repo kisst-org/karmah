@@ -18,10 +18,6 @@ actions::init-module() {
     # action_param=:varname \
     declare-action dpav debug-print-action-var "print a variable declaration for debugging purposes"
     add-flag-option P skip-pre-actions  "do not execute any pre-actions"
-
-    declare-action e echo "echo an arbitrary message"
-    add-action-var   -  message msg,m  "the text to be echoed as option or var"
-    add-action-param - :message        "the text to be echoed as optional parameter"
 }
 
 action::debug-print-action-var() { command::debug-print-var "$1"; }
