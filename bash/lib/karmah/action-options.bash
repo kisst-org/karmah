@@ -31,9 +31,7 @@ add-action-option() {
     action_option_shorts[$act:$opt]="$shorts"
     action_option_summary[$act:$opt]="$summary"
     local o; for o in $opt ${shorts//,/ }; do
-        local key; for key in $o $act:$o $prefix:$o; do
-            action_option_exists[$key]=true
-        done
+        action_option_exists[$o]=true
     done
 }
 
@@ -50,22 +48,10 @@ parse-if-action-option() {
     # format of optdef is [(act_prefix|act[^id]):]optname
     local opt_name act_prefix act_id
     case $optdef in
-        *^*:*) opt_name=${optdef/*:}; act_prefix=${optdef/^*/}; act_id=${optdef/:*/};;
-        *:*)   opt_name=${optdef/*:}; act_prefix=${optdef/:*/};;
-        *)     opt_name=$optdef;
+        *:*)   opt_name=${optdef/*:};;
+        *)     opt_name=$optdef;;
     esac
-    local key=$opt_name
-    if [[ -v act_id ]]; then
-        log-debug actions.opt "option $arg is action_id option $key"
-        key=${act_id/*^/}
-    fi
-    if [[ -v act_prefix ]]; then
-        # key=${argparse_short_map[$act_prefix]:-$act_prefix}
-        log-debug actions.opt "option $arg is action/prefix specific option $key"
-    else
-        log-debug actions.opt "option $arg is generic option $key"
-    fi
-    if ! ${action_option_exists[$key]:-false}; then
+    if ! ${action_option_exists[$opt_name]:-false}; then
         return
     fi
     argparse_parse_count=1
@@ -76,9 +62,8 @@ parse-if-action-option() {
         value="$2"
         argparse_parse_count=2
     fi
-    local valkey=${act_id:-$key}
-    log-verbose actions.opt "setting action-option $valkey to \"$value\""
-    action_option_value[$valkey]="$value"
+    log-verbose actions.opt "setting action-option $optdef to \"$value\""
+    action_option_value[$optdef]="$value"
 }
 
 
@@ -86,8 +71,8 @@ get-action-option-value() {
     local full_option_name=$1
     local key
     local pkg=${module_package[${action_module[$action]}]}
-    local prefix; for prefix in $action_id: $action: ${pkg}: ""; do
-        local shorts=${action_option_shorts[$action:$full_option_name]:0}
+    local prefix; for prefix in $action_id: $action: ${action_short[$action]:-}: ${pkg}: ""; do
+        local shorts=${action_option_shorts[$action:$full_option_name]:-}
         local opt; for opt in ${full_option_name} ${shorts//,/ }; do
             key=$prefix$opt
             # log-trace actions.opt "checking $key for $action_id:$full_option_name"

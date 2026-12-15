@@ -3,6 +3,7 @@ actions::declare-vars() {
     # declare -g tmp=false  # TODO: seems unneeded
     declare -g action_list=""
     declare -gA action_module=()
+    declare -gA action_short=()
     declare -gA action_uses_unknown_args=()
     declare -gA action_count_map=()
     declare -g last_added_action
@@ -39,6 +40,7 @@ declare-action() {
     fi
     if [[ ! -z $short ]]; then
         argparse-add-short $short $name
+        action_short[$name]=$short
     fi
     action_module[$name]=$module
     if [[ ! -z ${action_param:-} ]]; then
