@@ -16,7 +16,7 @@ action-var::declare-vars() {
 prepare-action-var() {
     local shorts=$1 var=$2 summary="${3:-TODO when missing}"
     if [[ ! $var == *:* ]]; then
-        var=$module:$var
+        var=$package:$var
     fi
     action_var_prepared_summary[$var]="$summary"
     action_var_prepared_options[$var]="${shorts}"
@@ -27,7 +27,7 @@ use-action-vars() {
     local vdef; for vdef in ${vars//,/ }; do
         local var=${vdef/=*}
         if [[ ! $var == *:* ]]; then
-            var=$module:$var
+            var=$package:$var
         fi
         if [[ ! -z ${action_var_prepared_options[$var]:-} ]]; then
             local options=${action_var_prepared_options[$var]}
@@ -47,7 +47,7 @@ add-action-var() {
     if [[ -z $act || $act == - ]]; then
         act=$last_added_action
     fi
-    local varname="$vdef" prefix=$module
+    local varname="$vdef" prefix=$package
     # check for special case +var (mandatory) ++var (non-empty) and var=default_value
     local mandatory default_value
     case $vdef in
@@ -55,7 +55,7 @@ add-action-var() {
         +*)  varname=${vdef#++}; mandatory=+;;
         *=*) varname=${vdef/=*/} default_value="${vdef/*=/}"
     esac
-    local prefix=$module
+    local prefix=$package
     if [[ $varname == *:* ]]; then
         prefix=${varname/:*/}
         varname=${varname/*:/}

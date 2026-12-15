@@ -22,7 +22,7 @@ add-action-option() {
     if [[ $act == - ]]; then
         act=$last_added_action
     fi
-    local prefix=$module
+    local prefix=$package
     if [[ $opt == *:* ]]; then
         prefix=${opt/:*/}
         opt=${opt/*:/}
@@ -85,7 +85,8 @@ parse-if-action-option() {
 get-action-option-value() {
     local full_option_name=$1
     local key
-    local prefix; for prefix in $action_id: $action: ${action_module[$action]}: ""; do
+    local pkg=${module_package[${action_module[$action]}]}
+    local prefix; for prefix in $action_id: $action: ${pkg}: ""; do
         local shorts=${action_option_shorts[$action:$full_option_name]:0}
         local opt; for opt in ${full_option_name} ${shorts//,/ }; do
             key=$prefix$opt

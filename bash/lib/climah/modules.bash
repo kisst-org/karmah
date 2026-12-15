@@ -1,6 +1,7 @@
 
 init-module-system() {
     declare -g modules=""
+    declare -gA module_package=()
     declare -gA module_loaded=()
     declare -gA module_disabled=()
     declare -gA module_summary=()
@@ -19,6 +20,8 @@ init-module-system() {
 
 init-module() {
     local module="$1"
+    local package=${module/-*/}
+    module_package[$module]=$package
 
     if ${module_disabled[$module]:-false}; then
         log-debug modules "skipping module $module because it is disabled"
