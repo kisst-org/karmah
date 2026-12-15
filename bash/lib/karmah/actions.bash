@@ -21,10 +21,6 @@ actions::init-module() {
 }
 
 action::debug-print-action-var() { command::debug-print-var "$1"; }
-action::echo() {
-    echo $message
-    action_already_run[echo]=false # will be asked again if ask is run multiple times
-}
 
 declare-action() {
     local short=$1 name=$2 summary="$3"

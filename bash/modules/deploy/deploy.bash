@@ -1,7 +1,7 @@
 
 deploy::init-module() {
     add-module-summary "actions to work with deploy/plan"
-    declare-action  D deploy "render to deployed/manifests and optionally deploy to kubernetes"
+    declare-action D  deploy "render to deployed/manifests and optionally deploy to kubernetes"
     declare-action p  plan   "show what deploy action would do"
 }
 
