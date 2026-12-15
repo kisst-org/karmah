@@ -43,3 +43,4 @@ parse-if-debug-option() {
 }
 
 dbg() { echo DEBUG >/dev/stderr $@; }
+dbg-map() { declare -p $1 | sed 's/\[/\n\[/g' |sort; }
