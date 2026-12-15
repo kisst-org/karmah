@@ -6,8 +6,9 @@ action-option::declare-vars() {
     declare -gA action_option_shorts=()
     declare -gA action_option_prefix=()
     declare -gA action_option_summary=()
-    # keys                  action:option prefix:option and option
+    # keys  option shorts
     declare -gA action_option_exists=()
+    declare -gA action_option_is_flag=()
     # keys action_id:option action:option prefix:option and option
     declare -gA action_option_value=()
 }
@@ -22,6 +23,11 @@ add-action-option() {
     if [[ $act == - ]]; then
         act=$last_added_action
     fi
+    local is_flag=false
+    if [[ $opt == %* ]]; then
+        is_flag=true
+        opt=${opt#%}
+    fi
     local prefix=$package
     if [[ $opt == *:* ]]; then
         prefix=${opt/:*/}
@@ -32,6 +38,7 @@ add-action-option() {
     action_option_summary[$act:$opt]="$summary"
     local o; for o in $opt ${shorts//,/ }; do
         action_option_exists[$o]=true
+        action_option_is_flag[$o]=$is_flag
     done
 }
 
@@ -66,6 +73,8 @@ parse-if-action-option() {
     local value
     if [[ $arg == *=* ]]; then
         value="${arg/*=/}"
+    elif ${action_option_is_flag[$opt_name]}; then
+        value=true
     else
         value="$2"
         argparse_parse_count=2
@@ -92,5 +101,10 @@ get-action-option-value() {
             fi
         done
     done
-    log-trace actions.opt "no value found for option $action_id:$full_option_name"
+    if ${action_option_is_flag[$full_option_name]}; then
+        log-trace actions.opt "no value found for option $action_id:$full_option_name"
+        echo false
+    else
+        log-trace actions.opt "no value found for option $action_id:$full_option_name"
+    fi
 }

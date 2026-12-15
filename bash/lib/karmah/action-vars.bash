@@ -71,9 +71,7 @@ add-action-var() {
         action_var_default_value[$key]=$default_value
     fi
     if [[ ! -z $options && $options != - ]]; then
-        if [[ $options == =* ]]; then
-            options=${varname//_/-}${options#=}
-        fi
+        options=${options//=/${varname//-/_}}
         add-action-option $act $varname "$options" "$summary"
     fi
 }
