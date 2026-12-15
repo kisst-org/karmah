@@ -1,7 +1,7 @@
 kube-exec::init-module() {
     init-parent-module kube
     add-module-summary "actions to execute commands on a pod"
-    local use_action_vars=kube_cluster,kube_namespace,kube_resource=default
+    local use_action_vars=kube:cluster,kube:namespace,kube:resource=default
 
     declare-action kenv kube-env          "show the environment vars of a pod (run env in a shell)"
     declare-action kup  kube-uptime       "run the uptime commando on a pod"

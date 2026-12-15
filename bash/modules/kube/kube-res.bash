@@ -1,7 +1,7 @@
 kube-res::init-module() {
     init-parent-module kube
     add-module-summary "actions for generic resources"
-    local use_action_vars=kube_cluster,kube_namespace,kube_resource=default
+    local use_action_vars=kube:cluster,kube:namespace,kube:resource=default
 
     declare-action KED  kube-edit          "edit a resource"
     declare-action kg   kube-get           "get a resource"

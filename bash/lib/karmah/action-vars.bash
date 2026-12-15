@@ -4,40 +4,37 @@ action-var::declare-vars() {
     declare -gA action_vars=()
     # the vars below will use $action:$varname as key
     declare -gA action_var_mandatory=()
+    declare -gA action_var_prefix=()
+    declare -gA action_var_default_value=()
     declare -gA action_var_summary=()
     # the vars below are "prepared", and will be used in use-action-var
-    # the key is module:varname
+    # the key is prefix:varname
     declare -gA action_var_prepared_summary=()
     declare -gA action_var_prepared_options=()
 }
 
 prepare-action-var() {
     local shorts=$1 var=$2 summary="${3:-TODO when missing}"
-    action_var_prepared_summary[$module:$var]="$summary"
-    action_var_prepared_options[$module:$var]="${shorts}"
+    if [[ ! $var == *:* ]]; then
+        var=$module:$var
+    fi
+    action_var_prepared_summary[$var]="$summary"
+    action_var_prepared_options[$var]="${shorts}"
 }
 
 use-action-vars() {
     local action=$1; vars=${2:-}
     local vdef; for vdef in ${vars//,/ }; do
-        local varname=${vdef/=*}
-        local modules="$module ${module_parent[$module]:-}"
-        if [[ $varname == *:* ]]; then # explicit module:varname
-            modules=${varname/:*/}
-            varname=${varname/*:/}
-            vdef=${vdef/*:/}
+        local var=${vdef/=*}
+        if [[ ! $var == *:* ]]; then
+            var=$module:$var
         fi
-        local found=false
-        local mod; for mod in $modules; do
-            if [[ ! -z ${action_var_prepared_options[$mod:$varname]:-} ]]; then
-                local options=${action_var_prepared_options[$mod:$varname]}
-                local summary="${action_var_prepared_summary[$mod:$varname]}"
-                add-action-var $action "$vdef" "$options" "$summary"
-                found=true
-            fi
-        done
-        if ! $found; then
-            log-warn actions.var "unprepared var $varname for action $action in modules $modules"
+        if [[ ! -z ${action_var_prepared_options[$var]:-} ]]; then
+            local options=${action_var_prepared_options[$var]}
+            local summary="${action_var_prepared_summary[$var]}"
+            add-action-var $action "$vdef" "$options" "$summary"
+        else
+            log-warn actions.var "no prepared var $var for action $action"
         fi
     done
 }
@@ -47,51 +44,69 @@ use-action-vars() {
 # options=-,o1,o2   # use varname and o1 and o2 as option
 add-action-var() {
     local act=$1 vdef=$2 options=$3 summary="${4:-}"
-    local varname="$vdef"
     if [[ -z $act || $act == - ]]; then
         act=$last_added_action
     fi
-    varname=$vdef
-    # check for special case +var (mandatory) and var=default_value
-    if [[ $vdef == +* ]]; then
-        varname=${vdef/+/}
-        action_var_mandatory[$act:$varname]=true
-    elif [[ $vdef == *=* ]]; then
-        varname=${vdef/=*/}
-        action_option_value[default:$varname]="${vdef/*=/}"  # TODO: this is not really an option
+    local varname="$vdef" prefix=$module
+    # check for special case +var (mandatory) ++var (non-empty) and var=default_value
+    local mandatory default_value
+    case $vdef in
+        ++*) varname=${vdef#++}; mandatory=++;;
+        +*)  varname=${vdef#++}; mandatory=+;;
+        *=*) varname=${vdef/=*/} default_value="${vdef/*=/}"
+    esac
+    local prefix=$module
+    if [[ $varname == *:* ]]; then
+        prefix=${varname/:*/}
+        varname=${varname/*:/}
     fi
     action_vars[$act]+=" $varname"
+    local key=$act:$varname
+    action_var_summary[$key]="$summary"
+    action_var_prefix[$key]=$prefix
+    if [[ -v mandatory ]]; then
+        action_var_mandatory[$key]=$mandatory
+    fi
+    if [[ -v default_value ]]; then
+        action_var_default_value[$key]=$default_value
+    fi
     if [[ ! -z $options && $options != - ]]; then
         if [[ $options == =* ]]; then
             options=${varname//_/-}${options#=}
         fi
         add-action-option $act $varname "$options" "$summary"
     fi
-    action_var_summary[$act:$varname]="$summary"
 }
 
 set-action-var-value() {
     local vardef=$1
     local varname=${vardef/=*/}
-    local default_varname=default_$varname
     local found=false
+    log-trace action.var "looking for action-var $varname"
     local value=$(get-action-param-value $action_id $varname)
     if [[ -z $value ]]; then
         value=$(get-action-option-value $varname)
     fi
-# echo XXX $action_id, $varname, val=$value
-    log-debug action.var "setting action-var $varname"
     if [[ ! -z $value ]]; then
         found=true
     elif [[ ! -z $(get-action-var-from-env $varname) ]]; then
         value="$(get-action-var-from-env $varname)"
         found=true
-    elif [[ -v $varname ]]; then
-        value="${!varname}"
-        found=true
-    elif [[ -v $default_varname ]]; then
-        value="${!default_varname}"
-        found=true
+    else
+        local varnames prefix=${action_var_prefix[$action:$varname]//-/_}
+        varnames+=" ${action//-/_}_$varname"
+        varnames+=" ${prefix}_$varname"
+        varnames+=" $varname"
+        varnames+=" default_${action//-/_}_$varname"
+        varnames+=" default_${prefix}_$varname"
+        varnames+=" default_$varname"
+        local vn; for vn in $varnames; do
+        if [[ -v $vn ]]; then
+            value="${!vn}"
+            found=true
+            break
+        fi
+        done
     # else
     #     value="$default"
     #     found=true
@@ -114,12 +129,13 @@ set-action-var-value() {
 }
 
 get-action-var-from-env() {
-    local name=${1^^}
-    local result=""
-    local varname=${name/*:/}
-    local v; for v in $varname ${module^^}__$varname; do
-        local env_varname=KARMAH_VAR_${v//-/_}
-        result=${!env_varname:-$result}
+    local name=${1}
+    local prefix=${action_var_prefix[$action:$name]}
+    local v; for v in ${action}_${name} ${prefix}_${name} ${name}; do
+        local envvar=KARMAH_VAR_${v//-/_}
+        if [[ -v ${envvar} ]]; then
+            echo ${!envvar}
+            return
+        fi
     done
-    echo $result
 }

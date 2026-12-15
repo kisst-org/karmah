@@ -1,1 +1,4 @@
 karmah_klass=base
+cluster=tst-cluster
+namespace=tst-ns
+kube_scale_replicas=42

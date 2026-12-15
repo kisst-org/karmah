@@ -2,7 +2,7 @@ bao-token::init-module() {
     init-parent-module bao  # for prepared vars
     add-module-summary "actions to work with bao tokens"
 
-    local use_action_vars=bao_vault
+    local use_action_vars=bao:vault
     declare-action btc  bao-token-create     "create a new token"
     # TODO make token an optional parameter
     # action_param="tok" \

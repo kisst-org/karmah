@@ -4,10 +4,12 @@ action-option::declare-vars() {
     declare -gA action_options=()
     # for each action:option
     declare -gA action_option_shorts=()
+    declare -gA action_option_prefix=()
     declare -gA action_option_summary=()
-    declare -gA action_option_value=()
-    # for each action:option and :option when action is not known
+    # keys                  action:option prefix:option and option
     declare -gA action_option_exists=()
+    # keys action_id:option action:option prefix:option and option
+    declare -gA action_option_value=()
 }
 
 action-option::init-module() {
@@ -20,62 +22,61 @@ add-action-option() {
     if [[ $act == - ]]; then
         act=$last_added_action
     fi
+    local prefix=$module
+    if [[ $opt == *:* ]]; then
+        prefix=${opt/:*/}
+        opt=${opt/*:/}
+    fi
     action_options[$act]+=" $opt"
     action_option_shorts[$act:$opt]="$shorts"
     action_option_summary[$act:$opt]="$summary"
-    action_option_exists[$act:$opt]=true
-    action_option_exists[:$opt]=true    # for checking if is option when action is not specified
+    local key; for key in $opt $act:$opt $prefix:$opt; do
+        action_option_exists[$key]=true
+    done
 }
 
 parse-if-action-option() {
     local arg="$1"
     log-debug actions.opt "parsing if-action-option $arg"
-    local key # to store in option_value
-    # format is optdef[=value]
-    local optdef=${arg/=*/}      # strip into optdef
-    local value=${arg#$optdef}   #       and  =value
+    local optdef=${arg/=*/}
     case $arg in
-        --*) optdef=${optdef#--}; key=$optdef;;
-        -*)  optdef=${optdef#-} ; key=$optdef;;
-        ^*)  optdef=${optdef#^} ; key=$last_parsed_action_id:$optdef;;
+        --*) optdef=${optdef#--};;
+        -?)  optdef=${optdef#-} ;;
+        ^*)  optdef=$last_parsed_action_id:{optdef#^} ;;
         *)   return;;
     esac
-    # format is [(module|act[^id]):]optname
-    local opt_name act_or_mod
+    # format of optdef is [(act_prefix|act[^id]):]optname
+    local opt_name act_prefix act_id
     case $optdef in
-        *^*:*) opt_name=${optdef/*:}; act_or_mod=${optdef/^*/}; act_id=${optdef/:*/};;
-        *:*)   opt_name=${optdef/*:}; act_or_mod=${optdef/:*/};;
+        *^*:*) opt_name=${optdef/*:}; act_prefix=${optdef/^*/}; act_id=${optdef/:*/};;
+        *:*)   opt_name=${optdef/*:}; act_prefix=${optdef/:*/};;
         *)     opt_name=$optdef;
     esac
-    if [[ -v act_or_mod ]]; then  # check if valid action or module
-        local action=${argparse_short_map[$act_or_mod]:-$act_or_mod}
-        if   [[ -v action_module[$action] ]]; then
-            log-verbose actions.opt "option $arg is option for action $action"
-            if [[ $action != $act_or_mod ]]; then
-                key=${key/$act_or_mod/$action} # change the key to use full action name
-            fi
-            # TODO check if this action has this option???
-        elif [[ -v module_loaded[$act_or_mod] ]]; then
-            log-verbose actions.opt "option $arg is option for module $act_or_mod"
-            # TODO check if any action in this module has this option????
-        else
-            log-debug actions.opt "option $arg is not recognized as valid action-option"
-            return
-        fi
-    elif ${action_option_exists[$opt_name]:-false}; then
-        log-debug actions.opt "option $arg is generic option"
+    local key=$opt_name
+    if [[ -v act_id ]]; then
+        log-debug actions.opt "option $arg is action_id option $key"
+        key=${act_id/^*}
+    elif [[ -v act_prefix ]]; then
+        key=${argparse_short_map[$act_prefix]:-$act_prefix}
+        log-debug actions.opt "option $arg is action/prefix specific option $key"
+    else
+        log-debug actions.opt "option $arg is generic option $valke"
+    fi
+    if ! ${action_option_exists[$key]:-false}; then
+        return
     fi
     argparse_parse_count=1
-    if [[ -z $value ]]; then
+    local value
+    if [[ $arg == *=* ]]; then
+        value="${arg/*=/}"
+    else
         value="$2"
         argparse_parse_count=2
-    else
-        value=${value#=}
     fi
-    log-verbose actions.opt "setting action-option $key to \"$value\""
-    action_option_value[$key]="$value"
+    local valkey=${act_id:-key}
+    log-verbose actions.opt "setting action-option $valkey to \"$value\""
+    action_option_value[$valkey}]="$value"
 }
-
 
 
 get-action-option-value() {
@@ -94,5 +95,5 @@ get-action-option-value() {
             fi
         done
     done
-    log-debug actions.opt "no value found for option $action_id:$full_option_name"
+    log-trace actions.opt "no value found for option $action_id:$full_option_name"
 }
