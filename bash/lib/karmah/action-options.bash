@@ -48,6 +48,14 @@ parse-if-action-option() {
     # format of optdef is [(act_prefix|act[^id]):]optname
     local opt_name act_prefix act_id
     case $optdef in
+        *^*:*)
+            opt_name=${optdef/*:}
+            local act=${optdef/^*/}
+            local fullact=${argparse_short_map[$act]:-$act}
+            if [[ $act != $fullact ]]; then
+                optdef=$fullact^${optdef/*^/}
+            fi
+            ;;
         *:*)   opt_name=${optdef/*:};;
         *)     opt_name=$optdef;;
     esac
