@@ -77,7 +77,7 @@ parse-if-action-option() {
     fi
     local valkey=${act_id:-$key}
     log-verbose actions.opt "setting action-option $valkey to \"$value\""
-    action_option_value[$valkey}]="$value"
+    action_option_value[$valkey]="$value"
 }
 
 
