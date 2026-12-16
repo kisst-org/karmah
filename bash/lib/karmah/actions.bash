@@ -21,6 +21,7 @@ actions::init-module() {
 }
 
 action-summary() { :; } # dummy function to mark summary in function body
+action-vars() { :; }    # dummy function to mark vars used in function body
 
 action::debug-print-action-var() { command::debug-print-var "$1"; }
 

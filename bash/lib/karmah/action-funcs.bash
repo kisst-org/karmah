@@ -19,3 +19,11 @@ calc-action-summary() {
         sed -e 's/^ *action-summary *//' -e 's/;$//' -e 's/^"//' -e 's/"$//'
     fi
 }
+
+calc-action-vars() {
+    local act=$1
+    if [[ ! -z ${action_vars[$act]:-} ]]; then
+        echo ${action_vars[$act]}
+    fi
+    type action::$act | grep "^ *action-vars " | sed -e 's/^ *action-vars *//' -e 's/;$//' -e 's/,/ /g'
+}
