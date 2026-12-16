@@ -3,9 +3,9 @@ debug::init-module() {
     add-module-summary "some useful stuff when debugging"
     append-argparse-func parse-if-debug-option
     help_level=expert
-    # TODO: commands do not yet use parameters
-    add-command dpv debug-print-vars "" "print a var"
-    add-command dpa debug-print-arr  "" "print an array in readable format"
+    add-command dpv debug-print-vars    1 "print a var"
+    add-command dpa debug-print-arr     1 "print an array in readable format"
+    add-command dcf debug-call-function 2 "call a function with 1 param"
 }
 
 dbg() { echo DEBUG >/dev/stderr $@; }
@@ -21,6 +21,7 @@ command::debug-print-vars() {
     done
 }
 command::debug-print-arr() { dbg-map $1; }
+command::debug-call-function() { $1 $2; }
 
 parse-pre-init-debug() {
     declare -g debug_init_phase=true
