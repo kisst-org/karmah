@@ -19,8 +19,16 @@ parse-if-command() {
         log-warn command "overriding current command $command_to_run with $name"
     fi
     command_to_run=$name
-    declare -i i count=${command_param_count[$name]:-0}
+    declare -i i
+    local count=${command_param_count[$name]:-0}
     command_param_values=()
+    if [[ $count == @ ]]; then
+        argparse_parse_count=${#}
+        shift
+        log-verbose command "adding command $name all params \($*\)"
+        command_param_values=("$@")
+        return
+    fi
     for ((i=1;i<=count;i++)); do
         shift
         log-verbose command "adding command $name param \"$1\" "

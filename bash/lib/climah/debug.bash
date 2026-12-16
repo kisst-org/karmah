@@ -5,7 +5,7 @@ debug::init-module() {
     help_level=expert
     add-command dpv debug-print-vars    1 "print a var"
     add-command dpa debug-print-arr     1 "print an array in readable format"
-    add-command dcf debug-call-function 2 "call a function with 1 param"
+    add-command dcf debug-call-function @ "call a function with all remaining parameters"
 }
 
 dbg() { echo DEBUG >/dev/stderr $@; }
@@ -21,7 +21,7 @@ command::debug-print-vars() {
     done
 }
 command::debug-print-arr() { dbg-map $1; }
-command::debug-call-function() { $1 $2; }
+command::debug-call-function() { "$@"; }
 
 parse-pre-init-debug() {
     declare -g debug_init_phase=true
