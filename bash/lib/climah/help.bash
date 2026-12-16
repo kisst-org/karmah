@@ -3,7 +3,7 @@ help::declare-vars() {
 }
 
 help::init-module() {
-    add-command h  help show-help    "show general help"
+    add-command h  help ""    "show general help"
     add-func-option  h  help ""           "show general help information"
 }
 
@@ -20,7 +20,7 @@ set-help-level() {
 
 option::help() { command_to_run=help;  }
 
-show-help() {
+command::help() {
     local found=false
     local unknown_topics=""
     log-verbose help "showing help about ${help_items_to_show# }"

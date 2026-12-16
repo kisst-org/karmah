@@ -62,7 +62,7 @@ argparse-parse-arguments() {
     if [[ ! -z $argparse_unknown_args ]] && ! ${ignore_unknown_args}; then
         log-error argparse "unknown arguments: $argparse_unknown_args"
         if [[ $command_to_run == help ]]; then
-            show-help
+            command::help
             exit 0
         else
             show-basic-help
