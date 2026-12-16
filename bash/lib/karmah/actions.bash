@@ -1,9 +1,9 @@
 
 actions::declare-vars() {
-    # declare -g tmp=false  # TODO: seems unneeded
     declare -g action_list=""
     declare -gA action_module=()
     declare -gA action_short=()
+    declare -gA action_summary=()
     declare -gA action_uses_unknown_args=()
     declare -gA action_count_map=()
     declare -g last_added_action
@@ -20,10 +20,12 @@ actions::init-module() {
     add-flag-option P skip-pre-actions  "do not execute any pre-actions"
 }
 
+action-summary() { :; } # dummy function to mark summary in function body
+
 action::debug-print-action-var() { command::debug-print-var "$1"; }
 
 declare-action() {
-    local short=$1 name=$2 summary="$3"
+    local short=$1 name=$2 summary="${3:-}"
     last_added_action=$name
     log-trace actions "adding action: ${@}"
     if ! $(function-exists action::$name) ; then
@@ -43,7 +45,7 @@ declare-action() {
         action_param_name[$name]=${action_param}
         use-action-vars $name $action_param
     fi
-    add-help-item "$short" $name action:$name "${action_param:-}" "$summary"
+    action_summary[$name]="$summary"
     use-action-vars $name ${use_action_vars:-}
 }
 
@@ -78,6 +80,7 @@ parse-if-action() {
     action_list+=" $action_id"
     last_parsed_action_id=$action_id
     argparse_parse_count=1
+    help_items_to_show+=" ${action_module[$action]}::action:$action";
     parse-action-param "$@"
     if ${action_uses_unknown_args[$action]:-false}; then
         ignore_unknown_args=true

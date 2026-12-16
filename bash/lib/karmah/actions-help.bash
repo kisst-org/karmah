@@ -4,7 +4,7 @@ show-help-about-action() {
     local key=$1
     local item=${key/*::/}
     local type=${item/:*/}  name=${item/*:/}
-    echo action $name: ${help_item_summary[$key]:-no summary}
+    echo action $name: $(calc-action-summary $name)
     echo
     show-text-for-help-item $key
 
@@ -40,4 +40,14 @@ show-help-about-action() {
         printf "Code:\n"
         type action::$name| tail -n +2
     fi
+}
+
+show-all-actions-in-module() {
+    local mod=$1
+    local actions="$(calc-all-actions-in-module $mod)"
+    if [[ -z $actions ]]; then return; fi
+    echo actions:
+    local a; for a in $actions; do
+        printf "  %-5s %-20s %s\n" "${action_short[$a]}" $a "$(calc-action-summary $a)"
+    done
 }

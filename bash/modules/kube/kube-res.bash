@@ -8,8 +8,8 @@ kube-res::init-module() {
     declare-action kgy  kube-get-yaml      "get a resource in yaml output"
     declare-action kds  kube-describe      "describe a resource"
     declare-action kev  kube-events        "show the events of a resource"
-    declare-action kgm  kube-get-manifests "get current manifests from cluster to --to <path> (default) deployed/manifests"
-    declare-action kbak kube-backup        "backup specified resources"
+    declare-action kgm  kube-get-manifests
+    declare-action kbak kube-backup
 }
 
 action::kube-edit()       { run-kubectl edit     $(calc-kube-resource any); }
@@ -19,6 +19,7 @@ action::kube-describe()   { run-kubectl describe $(calc-kube-resource any); }
 action::kube-events()     { run-kubectl events   $(calc-kube-resource any); }
 
 action::kube-get-manifests() {
+    action-summary "get current manifests from cluster to --to <path> (default) deployed/manifests"
     log-info kube "kube get manifests  ${target_name} to ${manifest_dir}"
     run-verbose-cmd rm -rf ${manifest_dir}
     run-verbose-cmd mkdir -p ${manifest_dir}
@@ -39,6 +40,7 @@ action::kube-get-manifests() {
 }
 
 action::kube-backup() {
+    action-summary "backup specified resources"
     local manifest_dir="$(get-option-value to "tmp/backup-$(date -Idate)/$kube_cluster")"
     local res; for res in ${kube_resource//,/ }; do
         log-info kube.backup "backing up $res to $manifest_dir"

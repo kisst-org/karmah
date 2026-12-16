@@ -74,8 +74,9 @@ show-help-about-module() {
     help_show_module=$name
     echo
     show-help-section $module::command
-    show-help-section $module::action
     show-help-section $module::option
+    # TODO: make this extensible such that climah knows not about actions or karmah
+    show-all-actions-in-module $module
     show-help-section $module::karmah-var
 }
 
