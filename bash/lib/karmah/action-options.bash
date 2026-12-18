@@ -1,15 +1,14 @@
 
 action-option::declare-vars() {
-    # for each action
-    declare -gA action_options=()
-    # for each action:option
-    declare -gA action_option_shorts=()
-    declare -gA action_option_prefix=()
-    declare -gA action_option_summary=()
-    # keys  option shorts
+    # keys action
+    declare -gA action_optrefs=()
+    # keys optref
+    declare -gA action_optref_options=()
+    declare -gA action_optref_summary=()
+    # keys options
     declare -gA action_option_exists=()
     declare -gA action_option_is_flag=()
-    # keys action_id:option action:option prefix:option and option
+    # keys action_id:option action:option pkg:option and option
     declare -gA action_option_value=()
 }
 
@@ -18,28 +17,58 @@ action-option::init-module() {
     append-argparse-func parse-if-action-option
 }
 
-add-action-option() {
-    local act=$1 opt=$2 shorts="$3" summary="${4:-}"
+# declare-action-option ref options summ
+# - ref is @act:name or pkg:name
+#   - when @act  of the module of action @act
+#   - pkg=${action_package[${act#@}]}
+# - else
+#   - pkg=${ref/:*/}
+# - moet niet al bestaan?
+declare-action-option() {
+    local ref=$1 options="$2" summary="$3"
+    local pkg=${ref/:*}
+    if [[ $ref == @*:* ]]; then
+        local act=${pkg#@}
+        local mod=${action_module[$act]
+        pkg=${module_package[$mod]}
+    elif [[ $ref != *:* ]]; then
+        log-warn action.opt "invalid option-ref format $ref, should be <pkg>:id"
+    fi
+    if [[ -v action_optref_options[$ref] ]]; then
+        log-warn "optref $ref already exists"
+    fi
+    if [[ $options == %* ]]; then
+        options=${option#%}
+        local o; for o in ${options//,/ }; do
+            action_option_is_flag[$o]=true
+        done
+    fi
+    local o; for o in ${options//,/ }; do
+        action_option_exists=()
+    done
+    action_optref_options[$ref]="$options"
+    action_optref_summary[$ref]="$summary"
+}
+
+use-action-option() {
+    local act=$1 ref=$2
     if [[ $act == - ]]; then
         act=$last_added_action
     fi
     local is_flag=false
-    if [[ $shorts == %* ]]; then
-        is_flag=true
-        shorts=${shorts#%}
+    action_optrefs[$act]+=" $ref"
+}
+
+add-action-option() {
+    local act=$1 options="$2" summary="$3"
+    # TODO: should you also be able to use the short?
+    if [[ $act == - ]]; then
+        act=$last_added_action
     fi
-    local prefix=$package
-    if [[ $opt == *:* ]]; then
-        prefix=${opt/:*/}
-        opt=${opt/*:/}
-    fi
-    action_options[$act]+=" $opt"
-    action_option_shorts[$act:$opt]="$shorts"
-    action_option_summary[$act:$opt]="$summary"
-    local o; for o in $opt ${shorts//,/ }; do
-        action_option_exists[$o]=true
-        action_option_is_flag[$o]=$is_flag
-    done
+    local opt1=$(get-first-item-in-list ${options//,/ })
+    local ref=@$act:$opt1
+    declare-action-option $ref "$options" "$summary"
+    use-action-option $act $ref
 }
 
 parse-if-action-option() {
@@ -84,27 +113,65 @@ parse-if-action-option() {
 }
 
 
+# get-action-option-value actid ref
+# - actid as set automatically in an action function
+# - ref is @act:name or pkg:name
+# - when @act, then pkg is the package of the module of action @act
 get-action-option-value() {
-    local full_option_name=$1
+    local actid=$1 ref=$2
+    local value
+    set-value-to-action-option $actid $ref
+    if [[ -v value ]]; then
+        echo $value
+    fi
+}
+
+# set-value-to-action-option-value actid ref
+# - actid as set automatically in an action function
+# - ref is @act:name or pkg:name
+# - when @act, then pkg is the package of the module of action @act
+# sets the var named "value"
+set-value-to-action-option() {}
+    local actid=$1 ref=$1
+    local act=${actid/^*/}
+    local pkg=${get-optref-package $ref}
     local key
-    local pkg=${module_package[${action_module[$action]}]}
-    local prefix; for prefix in $action_id: $action: ${action_short[$action]:-}: ${pkg}: ""; do
-        local shorts=${action_option_shorts[$action:$full_option_name]:-}
-        local opt; for opt in ${full_option_name} ${shorts//,/ }; do
+    local options=${action_optref_options[$ref]}
+    local prefix; for prefix in $actid: $act: ${action_short[$act]:-}: ${pkg}: ""; do
+        local opt; for opt in ${options}; do
             key=$prefix$opt
             # log-trace actions.opt "checking $key for $action_id:$full_option_name"
             if [[ -v action_option_value[$key] ]]; then
                 log-debug actions.opt "found option value $key for $action_id:$full_option_name"
-                echo "${action_option_value[$key]}"
-                found=true # TODO ugly hack needed for set-action-var
+                # the var "value" should be defined in the calling function
+                # this is passed as result, and can be checked with [[ -v value ]]
+                value="${action_option_value[$key]}"
                 return
             fi
         done
     done
     if ${action_option_is_flag[$full_option_name]}; then
         log-trace actions.opt "no value found for option $action_id:$full_option_name"
-        echo false
+        value=false
     else
         log-trace actions.opt "no value found for option $action_id:$full_option_name"
+    fi
+}
+
+get-optref-pkg() {
+    local ref=$1
+    local pkg=${ref/:*}
+    if [[ $ref == @*:* ]]; then
+        local act=${pkg#@}
+        if [[ -v action_module[$act] ]]; then
+            local mod=${action_module[$act]}
+            echo ${module_package[$mod]:-none}
+        else
+            log-warn action.opt "unknown action $act in get-value for opt-ref $ref"
+        fi
+    elif [[ $ref == *:* ]]; then
+        echo $pkg
+    else
+        log-warn action.opt "invalid option-ref format $ref, should be <pkg>:id"
     fi
 }
