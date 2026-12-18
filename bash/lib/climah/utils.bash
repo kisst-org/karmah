@@ -3,6 +3,7 @@
 
 add-commas() { local args="${*// /,}"; echo ${args%%,}; }
 add-spaces() { local args="${*//,/ }"; echo ${args%% }; }
+first-item-in-list() { local str; for str in ${*}; do echo $str; return; done; }
 
 # returns first argument only when it is not in one of remaining arguments
 # prefix with a space if there are other elements
