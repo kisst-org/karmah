@@ -1,7 +1,7 @@
 kube-work::init-module() {
     init-parent-module kube
     add-module-summary "actions to manage workloads, e.g. pods or deployments"
-    local use_action_vars=kube:cluster,kube:namespace,kube:resource=default
+    local use_action_varrefs=kube:cl,kube:ns,kube:res
     declare-action KS   kube-scale        "scale resource(s) without changing source or deployment files"
     declare-action KR   kube-restart      "rollout restart resource(s)"
     declare-action kw   kube-watch        "watch target resources every 2 seconds"
@@ -13,7 +13,7 @@ kube-work::init-module() {
     declare-action kpip kube-pod-ip       "show pods with IP"
     declare-action kpn  kube-pod-node     "show pods with node"
 
-    add-action-var kube-scale replicas R "specify number of replicas"
+    add-action-var kube-scale replicas replicas,R "specify number of replicas"
 }
 
 get-latest-pod-name() { run-kubectl get pods --sort-by .status.startTime -o name "$@"  | tail -1; }
@@ -37,9 +37,9 @@ action::kube-watch-window() {
 }
 
 kube-calc-replicas() {
-    if [[  $replicas == default ]]; then
+    if [[  $av_replicas == default ]]; then
         kall-method kube-default-replicas
     else
-        echo $replicas
+        echo $av_replicas
     fi
 }

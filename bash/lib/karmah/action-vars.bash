@@ -60,14 +60,14 @@ add-action-var() {
         act=$last_added_action
     fi
     local varref=$act:${varname//=*/}
-    declare-action-varref $varref $varname "$options" "$summary"
+    prepare-action-varref $varref $varname "$options" "$summary"
     use-action-varrefs $act $varref
 }
 
-set-action-var-value() {
+set-action-varref-value() {
     local varref=$1
     if [[ ! -v action_varref_varname ]]; then
-        log-error actions.var "unknown varref $varref"
+        log-error actions.var "unknown varref $varref for action $action"
         return
     fi
     local varname=${action_varref_varname}

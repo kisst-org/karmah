@@ -3,25 +3,25 @@ bao::init-module() {
 
     # see https://openbao.org/docs/concepts/duration-format/
 
-    prepare-action-var vault =  "the vault to use"
-    action_uses_unknown_args[bao]=true
+    prepare-action-varref helm:vault         -     "the vault to use"
+    prepare-action-varref helm:path          -     "the path to copy or diff"
+    prepare-action-varref helm:other_vault   -     "the other vault to copy from or compare with"
+    prepare-action-varref helm:other_path    -     "the other path to copy or diff from"
+    prepare-action-varref helm:ttl           -      "set the ttl voor a token, e.g. 30m of 0d"
+    prepare-action-varref helm:addr          -      "address/url to use for openbao"
+    prepare-action-varref helm:grep          grep,g "get/grep a pattern/field from the lookp info"
+
+    # action_uses_unknown_args[bao]=true
     declare-action b   bao        "run any bao cmd"
     declare-action bli bao-login  "login and store the token in a file"
     declare-action blo bao-logout "remove the file with the login token"
     declare-action blv bao-login-vars  "show the vars you can export"
 
-    prepare-action-var   path           =  "the path to copy or diff"
     declare-action bpy  bao-path-yaml      "get the values of path and show in yaml format"
     declare-action bpx  bao-path-export    "get the values of path and show in format to export env vars"
 
-    prepare-action-var  other_vault     =  "the other vault to copy from or compare with"
-    prepare-action-var  other_path      =  "the other path to copy or diff from"
     declare-action bpd  bao-path-diff      "compare the values of a path with another vault"
     declare-action BPCF bao-path-copy-from "copy secret from a path in other vault"
-
-    prepare-action-var ttl   =   "set the ttl voor a token, e.g. 30m of 0d"
-    prepare-action-var addr  =   "address/url to use for openbao"
-    prepare-action-var grep  =,g "get/grep a pattern/field from the lookp info"
 }
 
 #######################

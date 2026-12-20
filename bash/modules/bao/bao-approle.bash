@@ -2,8 +2,10 @@ bao-approle::init-module() {
     init-parent-module bao  # for prepared vars
     add-module-summary "actions to work with bao approles and secret-id's"
 
-    prepare-action-var bao:secret_id    =,sid        "the secret id"
-    prepare-action-var bao:policy_name  =,policy,pol "the name of the openbao policy"
+    prepare-action-varref  bao:secret_id     secret_id      =,sid        "the secret id"
+    prepare-action-varref  bao:policy_name   policy_name    =,policy,pol "the name of the openbao policy"
+    prepare-action-varref  bao:policy_path   policy_path    =,path,p     "bao policy path"
+    prepare-action-varref  bao:accessor      accessor       =,a          "bao secret-id/token accessor"
 
     local use_action_vars=bao:vault,bao:secret_id
     declare-action bsl  bao-secret-id-list    "list all secret-id's for an approle"
@@ -21,12 +23,8 @@ bao-approle::init-module() {
     declare-action bpc  bao-policy-create  "create a bao policy" \
        bao_policy_path
 
-    prepare-action-var  bao:accessor  =,a "bao secret-id/token accessor"
-    prepare-action-var  bao:secret_id =,sid "bao secret-id"
-    prepare-action-var  bao:policy_name =,name "bao policy name"
-    prepare-action-var  bao:policy_path =,path "bao policy path"
-    use-action-vars secret-id-info    bao:accessor #,secret_value
-    use-action-vars secret-id-destroy bao:accessor
+    use-action-varrefs secret-id-info    bao:accessor #,secret_value
+    use-action-varrefs secret-id-destroy bao:accessor
 }
 
 #######################

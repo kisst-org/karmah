@@ -1,14 +1,14 @@
 std-action-vars::init-module() {
     add-module-summary "some standard actions and vars"
 
-    prepare-action-var  path     =        "the path to copy or diff"
-    prepare-action-var  ttl      =        "set the ttl voor a token, e.g. 30m of 0d"
-    prepare-action-var  grep     =,g      "get/grep a pattern/field from the lookp info"
-    prepare-action-var  yes      %=,y     "do not wait for confirmation"
+    prepare-action-varref  std:path     =        "the path to copy or diff"
+    prepare-action-varref  std:ttl      =        "set the ttl voor a token, e.g. 30m of 0d"
+    prepare-action-varref  std:grep     =,g      "get/grep a pattern/field from the lookp info"
+    prepare-action-varref  std:yes      %=,y     "do not wait for confirmation"
     # text, message and prompt are different, to avoid conflicts (especially with -m)
-    prepare-action-var  text     =,txt    "the text to be shown"
-    prepare-action-var  message  =,msg,m  "a message to be shown"
-    prepare-action-var  prompt   =        "the text to be prompted"
+    prepare-action-varref  std:text     =,txt    "the text to be shown"
+    prepare-action-varref  std:message  =,msg,m  "a message to be shown"
+    prepare-action-varref  std:prompt   =        "the text to be prompted"
 
     declare-action "" ask    "ask for confirmation \(unless --yes is specified\)"
     use-action-vars  - std:yes,std:message

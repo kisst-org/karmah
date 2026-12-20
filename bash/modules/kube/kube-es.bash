@@ -2,7 +2,7 @@
 kube-es::init-module() {
     init-parent-module kube
     add-module-summary "actions to work with kubernetes external secrets"
-    local use_action_vars=kube:cluster,kube:namespace,kube:resource=default
+    local use_action_varrefs=kube:cl,kube:ns,kube:res
 
     declare-action kes  kube-es-sync      "sync external secrets"
     declare-action kesw kube-es-wait      "wait till external secret is synced"

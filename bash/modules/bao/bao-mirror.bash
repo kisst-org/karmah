@@ -3,7 +3,7 @@ bao-mirror::init-module() {
     init-parent-module bao  # for prepared vars
     add-module-summary "actions to copy and compare keys in two bao vaults"
 
-    prepare-action-var  bao:keys    =    "selection of keys to be used"
+    prepare-action-varref  bao:keys    =    "selection of keys to be used"
     local use_action_vars=bao:vault,bao:other_vault,bao:keys,bao:path
     declare-action bda  bao-diff-all      "diff all keys between bao_from vault and bao_to vault"
     declare-action BCAF bao-copy-all-from "copy all keys from other vault"

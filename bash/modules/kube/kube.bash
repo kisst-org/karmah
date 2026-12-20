@@ -1,9 +1,9 @@
 kube::init-module() {
     add-module-summary "helper actions to work with kubernetes"
-    prepare-action-var cluster   =,       "the kubernetes cluster to be used"
-    prepare-action-var namespace =,ns     "the kubernetes namespace to be used"
-    prepare-action-var resource  =,res,r  "the kubernetes resource to be used"
-    local use_action_vars=kube:cluster,kube:namespace,kube:resource=default
+    prepare-action-varref kube:cl  kube_cluster   cluster,cl      "the kubernetes cluster to be used"
+    prepare-action-varref kube:ns  kube_namespace namespace,ns    "the kubernetes namespace to be used"
+    prepare-action-varref kube:res kube_resource  resource,res,r  "the kubernetes resource to be used"
+    local use_action_varrefs=kube:cl,kube:ns,kube:res
 
     declare-action k   kubectl            "generic kubectl in the right cluster and namespace of all targets"
     #declare-action ks  kube-status    "show status of relevant resources"
@@ -11,16 +11,16 @@ kube::init-module() {
     add-flag-option A all-namespaces  "search all namespaces"
 }
 
-kubectl-options() { base::kube-cluster-kubectl-options $cluster; }
+kubectl-options() { base::kube-cluster-kubectl-options $av_kube_cluster; }
 base::kube-cluster-kubectl-options() {
     local cluster=$1
-    local context="$(kall-method kube-cluster-context $cluster)"
-    local cfg="$(kall-method kube-cluster-config $cluster)"
+    local context="$(kall-method kube-cluster-context $av_kube_cluster)"
+    local cfg="$(kall-method kube-cluster-config $av_kube_cluster)"
     local opt=""
     if [[ $cfg != default ]]; then
         opt="--kubeconfig $cfg " # extra space at end
     fi
-    opt+="--context ${context} -n $namespace"
+    opt+="--context ${context} -n $av_kube_namespace"
     echo $opt
 }
 base::kube-cluster-config()  { echo default; } # means it will not use a explicit config file
@@ -41,7 +41,7 @@ action::kubectl() {
 }
 
 calc-kube-resource() {
-    local kind=$1 res=${resource:-default} result=""
+    local kind=$1 res=${av_kube_resource:-default} result=""
     local resvar=${res//\//_}; resvar=${resvar//,/__} # replace / and , with _ for a varname
     log-debug kube "looking up kube resource $res for action $action"
     # first check simple var names that would typically be set in a *.karmah file

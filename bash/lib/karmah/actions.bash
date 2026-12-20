@@ -47,7 +47,9 @@ declare-action() {
         use-action-vars $name $action_param
     fi
     action_summary[$name]="$summary"
-    use-action-vars $name ${use_action_vars:-}
+    if [[ -v use_action_varrefs ]]; then
+        use-action-varrefs $name ${use_action_varrefs:-}
+    fi
 }
 
 strip-action-prefix() {
@@ -103,10 +105,9 @@ run-action() {
 
     local module=${action_module[$action]:-} # This can be used in actions
     log-verbose actions "running $action for ${target_name:-$target_path}"
-    local v; for v in ${action_vars[$action]:-}; do
-        local tmpval="${!v:-}"
-        local $v="$tmpval" # TODO dirty hack
-        set-action-var-value $v
+    local vref; for vref in ${action_varrefs[$action]:-}; do
+        local av_${action_varref_varname[$vref]}
+        set-action-var-value $vref
     done
     local method=$(find-klass-method $karmah_klass action::$action)
     if [[ -z $method ]]; then

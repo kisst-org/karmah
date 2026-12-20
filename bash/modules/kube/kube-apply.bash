@@ -1,11 +1,12 @@
 kube-apply::init-module() {
     init-parent-module kube
     add-module-summary "actions to work with kubernetes apply"
+    local use_action_varrefs=kube:cl,kube:ns
     declare-action kd kube-diff     "compare rendered manifests with cluster (kubectl diff)"
     declare-action "" kube-apply    "apply rendered manifests with cluster (kubectl apply)"
     help_level=expert
-    declare-action "" kube-delete   "delete all manifests from cluster (kubectl delete)"
-    #declare-action "" kube-diff-del "show resources that will be deleted with kube-delete"
+    # declare-action "" kube-delete   "delete all manifests from cluster (kubectl delete)"
+    # declare-action "" kube-diff-del "show resources that will be deleted with kube-delete"
 }
 
 filter-kube-diff-output() { grep -E '^[+-] |^---' | grep -vE '^[+-]  generation: [0-9]*$'; }

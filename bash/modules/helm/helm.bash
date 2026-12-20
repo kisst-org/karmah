@@ -2,7 +2,7 @@
 helm::init-module() {
     require-modules kube  # for prepared vars
     add-module-summary "actions to work with helm"
-    local use_action_vars=kube:cluster,kube:namespace
+    local use_action_varrefs=kube:cl,kube:ns
     declare-action hd helm-diff           "run diff for target vs helm deployed manifests"
     declare-action HU helm-upgrade        "run helm upgrade --install for target"
     help_level=expert
@@ -23,16 +23,16 @@ helm::init-module() {
 
     add-flag-option "" bg "run helm-update in the background"
 
-    prepare-action-var json_path      =,path,p   "the path to show from helm values "
-    prepare-action-var value_files    =   "a list of the values files"
-    prepare-action-var chart          =   "the chart to use"
-    prepare-action-var chart_repo     =   "the repository of the chart"
-    prepare-action-var chart_version  =   "the version of the chart"
-    prepare-action-var chart_location =   "where the chart is stored, can be local, pulled, ..."
-    prepare-action-var atomic_wait    =   "deprecated"
-    prepare-action-var release        =   "the release name"
-    prepare-action-var wait_timeout   =   "the timeout waiting for an upgrade or install"
-    prepare-action-var post_renderer  =   "a post renderer to be run"
+    prepare-action-varref helm:json_path      path,p   "the path to show from helm values "
+    prepare-action-varref helm:value_files    -   "a list of the values files"
+    prepare-action-varref helm:chart          -   "the chart to use"
+    prepare-action-varref helm:chart_repo     -   "the repository of the chart"
+    prepare-action-varref helm:chart_version  -   "the version of the chart"
+    prepare-action-varref helm:chart_location -   "where the chart is stored, can be local, pulled, ..."
+    prepare-action-varref helm:atomic_wait    -   "deprecated"
+    prepare-action-varref helm:release        -   "the release name"
+    prepare-action-varref helm:wait_timeout   -   "the timeout waiting for an upgrade or install"
+    prepare-action-varref helm:post_renderer  -   "a post renderer to be run"
 }
 
 add-optional-helm-values-file() {
