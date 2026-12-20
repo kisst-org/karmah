@@ -29,7 +29,7 @@ declare-action-option() {
     local pkg=${ref/:*}
     if [[ $ref == @*:* ]]; then
         local act=${pkg#@}
-        local mod=${action_module[$act]
+        local mod=${action_module[$act]}
         pkg=${module_package[$mod]}
     elif [[ $ref != *:* ]]; then
         log-warn action.opt "invalid option-ref format $ref, should be <pkg>:id"
@@ -61,7 +61,6 @@ use-action-option() {
 
 add-action-option() {
     local act=$1 options="$2" summary="$3"
-    # TODO: should you also be able to use the short?
     if [[ $act == - ]]; then
         act=$last_added_action
     fi
@@ -131,27 +130,26 @@ get-action-option-value() {
 # - ref is @act:name or pkg:name
 # - when @act, then pkg is the package of the module of action @act
 # sets the var named "value"
-set-value-to-action-option() {}
-    local actid=$1 ref=$1
+set-value-from-action-option() {
+    local actid=$1 ref="$2"
+    if [[ -v value ]]; then return; fi
+    if [[ -z $ref ]]; then return; fi
     local act=${actid/^*/}
     local pkg=${get-optref-package $ref}
-    local key
     local options=${action_optref_options[$ref]}
     local prefix; for prefix in $actid: $act: ${action_short[$act]:-}: ${pkg}: ""; do
-        local opt; for opt in ${options}; do
-            key=$prefix$opt
+        local opt; for opt in ${options//,/ }; do
+            local key=$prefix$opt
             # log-trace actions.opt "checking $key for $action_id:$full_option_name"
             if [[ -v action_option_value[$key] ]]; then
-                log-debug actions.opt "found option value $key for $action_id:$full_option_name"
-                # the var "value" should be defined in the calling function
-                # this is passed as result, and can be checked with [[ -v value ]]
                 value="${action_option_value[$key]}"
+                log-debug actions.opt "found option value for $action_id:$full_option_name, $key=$value"
                 return
             fi
         done
     done
     if ${action_option_is_flag[$full_option_name]}; then
-        log-trace actions.opt "no value found for option $action_id:$full_option_name"
+        log-debug actions.opt "use false for flag option $action_id:$full_option_name"
         value=false
     else
         log-trace actions.opt "no value found for option $action_id:$full_option_name"

@@ -47,13 +47,13 @@ parse-action-param() {
     fi
 }
 
-get-action-param-value() {
+set-value-from-action-param() {
     local action_id=$1 param_name=$2
     local action=${action_id/^*/}
     if [[ ! -v action_param_name[$action] ]]; then return; fi
     if [[ ${action_param_name[$action]} != $param_name ]]; then return; fi
-    if [[ ! -v action_param_value[$action_id] ]]; then return; fi
-    echo "${action_param_value[$action_id]}"
-    found=true # TODO ugly hack needed for set-action-var
-    log-debug actions.param "found action param for $action_id:$param_name"
+    if [[ -v action_param_value[$action_id] ]];
+        value="${action_param_value[$action_id]}"
+        log-debug actions.param "found action param $action_id:$param_name with value \"$value\""
+    fi
 }

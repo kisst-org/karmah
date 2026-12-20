@@ -1,115 +1,86 @@
 
 action-var::declare-vars() {
     # the list of all vars for a specific action
-    declare -gA action_vars=()
-    # the vars below will use $action:$varname as key
-    declare -gA action_var_mandatory=()
-    declare -gA action_var_prefix=()
-    declare -gA action_var_default_value=()
-    declare -gA action_var_summary=()
-    # the vars below are "prepared", and will be used in use-action-var
-    # the key is prefix:varname
-    declare -gA action_var_prepared_summary=()
-    declare -gA action_var_prepared_options=()
+    declare -gA action_avrefs=()
+    # key: avref
+    declare -gA action_varref_varname=()
+    declare -gA action_varref_mandatory=()
+    declare -gA action_varref_default_value=()
+    declare -gA action_varref_summary=()
+    declare -gA action_varref_optref=()
 }
 
-prepare-action-var() {
-    local var=$1 shorts=$2 summary="${3:-TODO when missing}"
-    if [[ ! $var == *:* ]]; then
-        var=$package:$var
-    fi
-    action_var_prepared_summary[$var]="$summary"
-    action_var_prepared_options[$var]="${shorts}"
-}
-
-use-action-vars() {
-    local action=$1; vars=${2:-}
-    local vdef; for vdef in ${vars//,/ }; do
-        local var=${vdef/=*}
-        if [[ ! $var == *:* ]]; then
-            var=$package:$var
-        fi
-        if [[ ! -z ${action_var_prepared_options[$var]:-} ]]; then
-            local options=${action_var_prepared_options[$var]}
-            local summary="${action_var_prepared_summary[$var]}"
-            add-action-var $action "$vdef" "$options" "$summary"
-        else
-            log-warn actions.var "no prepared var $var for action $action"
-        fi
-    done
-}
-
-# syntax: add-action-var action varname[=default] options summary
-# options=-         # use varname as option
-# options=-,o1,o2   # use varname and o1 and o2 as option
-add-action-var() {
-    local act=$1 vdef=$2 options=$3 summary="${4:-}"
-    if [[ -z $act || $act == - ]]; then
-        act=$last_added_action
-    fi
-    local varname="$vdef" prefix=$package
-    # check for special case +var (mandatory) ++var (non-empty) and var=default_value
+declare-action-varref() {
+    local varref$1 vdef=${2#av_} options="$3" summary="$4" # ${4:-TODO when missing}"
     local mandatory default_value
     case $vdef in
         ++*) varname=${vdef#++}; mandatory=++;;
         +*)  varname=${vdef#++}; mandatory=+;;
         *=*) varname=${vdef/=*/} default_value="${vdef/*=/}"
     esac
-    local prefix=$package
-    if [[ $varname == *:* ]]; then
-        prefix=${varname/:*/}
-        varname=${varname/*:/}
+    varname=${varname#av_}
+    if [[ ! $varref == - ]]; then
+        varref=$package:$varname
     fi
-    action_vars[$act]+=" $varname"
-    local key=$act:$varname
-    action_var_summary[$key]="$summary"
-    action_var_prefix[$key]=$prefix
+    action_varref_varname[$varref]="$varname"
+    action_varref_summary[$varref]="$summary"
+    if [[ ! -z $options && $options != - ]]; then
+        local optref=$actref # TODO other??
+        action_varref_optref[$varref]=$optref
+        declare-action-option $optref "$options" "override $summary"
+    fi
     if [[ -v mandatory ]]; then
-        action_var_mandatory[$key]=$mandatory
+        action_varref_mandatory=$mandatory
     fi
     if [[ -v default_value ]]; then
-        action_var_default_value[$key]=$default_value
-    fi
-    if [[ ! -z $options && $options != - ]]; then
-        options=${options//=/${varname//-/_}}
-        add-action-option $act $varname "$options" "$summary"
+        action_varref_default_value="$default_value"
     fi
 }
 
-set-action-var-value() {
-    local vardef=$1
-    local varname=${vardef/=*/}
-    local found=false
-    log-trace action.var "looking for action-var $varname"
-    local value=$(get-action-param-value $action_id $varname)
-    if [[ -z $value ]]; then
-        value=$(get-action-option-value $varname)
+use-action-varrefs() {
+    local action=$1; vrefs=${2:-}
+    if [[ $act == - ]]; then
+        act=$last_added_action
     fi
-    if [[ ! -z $value ]]; then
-        found=true
-    elif [[ ! -z $(get-action-var-from-env $varname) ]]; then
-        value="$(get-action-var-from-env $varname)"
-        found=true
-    else
-        local varnames prefix=${action_var_prefix[$action:$varname]//-/_}
-        varnames+=" ${action//-/_}_$varname"
-        varnames+=" ${prefix}_$varname"
-        varnames+=" $varname"
-        varnames+=" default_${action//-/_}_$varname"
-        varnames+=" default_${prefix}_$varname"
-        varnames+=" default_$varname"
-        local vn; for vn in $varnames; do
-        if [[ -v $vn ]]; then
-            value="${!vn}"
-            found=true
-            break
+    local vdef; for vdef in ${vrefs//,/ }; do
+        local ref=${vdef/=*}
+        if [[ -v action_varref_varname[$ref] ]]; then
+            action_varrefs[$act]+=" $ref"
+        else
+            log-warn actions.var "invalid varref $varref for use in action $action"
+            return
         fi
-        done
-    # else
-    #     value="$default"
-    #     found=true
+        # TODO: use ref=default_value????
+    done
+}
+
+add-action-var() {
+    local act=$1 varname=$2 options=$3 summary="${4:-}"
+    if [[ -z $act || $act == - ]]; then
+        act=$last_added_action
     fi
-    if ! $found; then
+    local varref=$act:${varname//=*/}
+    declare-action-varref $varref $varname "$options" "$summary"
+    use-action-varrefs $act $varref
+}
+
+set-action-var-value() {
+    local varref=$1
+    if [[ ! -v action_varref_varname ]]; then
+        log-error actions.var "unknown varref $varref"
+        return
+    fi
+    local varname=${action_varref_varname}
+    # local found=false
+    log-debug actions.var "looking for action-var $varname"
+    local value
+    set-value-from-action-param  $action_id  $varname
+    set-value-from-action-option $action_id  ${action_varref_optref[$varref]:-}
+    set-value-from-possible-vars $action_id  $varref
+    if [[ -v value ]]; then
+        log-verbose action.var "setting action-var $varname to \"$value\""
+        read $varname <<<"$value"
+    else
         if ${action_var_mandatory[$act:$varname]:-false}; then
             log-warn action.var "mandatory action-var $varname for action $action is empty"
             # exit 1 # TODO, should it be possible to enable this
@@ -121,9 +92,24 @@ set-action-var-value() {
             fi
         fi
     fi
-    log-debug action.var "setting action-var $varname to \"$value\""
-    read $varname <<<"$value"
-    # could also be declare -g $varname="$value"   or   eval $varname="$value"
+}
+
+set-value-from-possible-vars() {
+    if [[ -v value ]]; then return; fi
+    local varnames prefix=${action_var_prefix[$action:$varname]//-/_}
+    varnames+=" ${action//-/_}_$varname"
+    varnames+=" ${prefix}_$varname"
+    varnames+=" $varname"
+    varnames+=" default_${action//-/_}_$varname"
+    varnames+=" default_${prefix}_$varname"
+    varnames+=" default_$varname"
+    local vn; for vn in $varnames; do
+        if [[ -v $vn ]]; then
+            value="${!vn}"
+            log-debug actions.var "found action-var $vn=$value"
+            return
+        fi
+    done
 }
 
 get-action-var-from-env() {
