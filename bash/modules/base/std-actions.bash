@@ -1,4 +1,4 @@
-std-action-vars::init-module() {
+std-actions::init-module() {
     add-module-summary "some standard actions and vars"
 
     prepare-action-var  std:path     @n        "the path to copy or diff"
