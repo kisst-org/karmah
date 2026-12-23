@@ -2,20 +2,20 @@
 helm::init-module() {
     require-modules kube  # for prepared vars
     add-module-summary "actions to work with helm"
-    
-    prepare-action-var helm:json_path      @n,path,p   "the path to show from helm values "
-    prepare-action-var helm:value_files    @n,   "a list of the values files"
-    prepare-action-var helm:chart          @n,   "the chart to use"
-    prepare-action-var helm:chart_repo     @n,   "the repository of the chart"
-    prepare-action-var helm:chart_version  @n,   "the version of the chart"
-    prepare-action-var helm:chart_location @n,   "where the chart is stored, can be local, pulled, ..."
-    prepare-action-var helm:atomic_wait    @n,   "deprecated"
-    prepare-action-var helm:release        @n,   "the release name"
-    prepare-action-var helm:wait_timeout   @n,   "the timeout waiting for an upgrade or install"
-    prepare-action-var helm:post_renderer  @n,   "a post renderer to be run"
 
-    
-    
+    prepare-action-var helm:json_path      @n,path,p   "the path to show from helm values "
+    prepare-action-var helm:value_files    @n,   "a list of the helm values files"
+    prepare-action-var helm:chart          @n,   "the helm chart to use"
+    prepare-action-var helm:chart_repo     @n,   "the repository of the helmchart"
+    prepare-action-var helm:chart_version  @n,   "the version of the helm chart"
+    prepare-action-var helm:chart_location @n,   "where the helm chart is stored, can be local, pulled, ..."
+    prepare-action-var helm:atomic_wait    @n,   "deprecated"
+    prepare-action-var helm:release        @n,   "the helm release name"
+    prepare-action-var helm:wait_timeout   @n,   "the timeout waiting for a helm upgrade or install"
+    prepare-action-var helm:post_renderer  @n,   "a helm post renderer to be run"
+
+
+
     local use_action_vars=kube:cluster,kube:namespace,helm:chart
     declare-action hd helm-diff           "run diff for target vs helm deployed manifests"
     declare-action HU helm-upgrade        "run helm upgrade --install for target"
