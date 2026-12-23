@@ -1,7 +1,7 @@
 
 action-var::declare-vars() {
     # the list of all vars for a specific action
-    declare -gA action_vardefs=()
+    declare -gA action_vdefs=()
     # key: ref
     declare -gA action_vref_summary=()
     declare -gA action_vref_options=()
@@ -19,7 +19,7 @@ add-action-var() {
     # add options and summary, if passed as arguments 3 and 4
     check-and-store-action-vref-options $vref "$options"
     check-and-store-action-vref-summary $vref "$summary"
-    action_vdefs+=" $vdef"
+    action_vdefs[$act]+=" $vdef"
 }
 prepare-action-var() {
     local vdef="$1" options="${2:-}" summary="${3:-}" 

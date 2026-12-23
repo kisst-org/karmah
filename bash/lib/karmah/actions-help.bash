@@ -1,39 +1,43 @@
 show-actions() { list-help-items action; }
 
 show-help-about-action() {
-    local key=$1
+    local key=$1 
     local item=${key/*::/}
-    local type=${item/:*/}  name=${item/*:/}
-    echo action $name: $(calc-action-summary $name)
+    local type=${item/:*/}  act=${item/*:/}
+    echo action $act: $(calc-action-summary $act)
     echo
     show-text-for-help-item $key
 
     declare -a table=()
-    local v; for v in ${action_vars[$name]:-}; do
-        v=${v/:=*/}
-        table+=("$v||${action_var_summary[$name:$v]:-no summary}")
+    local vdef; for vdef in ${action_vdefs[$act]:-}; do
+        local vref pkg name mandatory default_value av_name
+        split-action-vdef-into-vars $vdef
+        table+=("${av_name#av_}||${action_vref_summary[$vref]:-no summary}")
     done
-    if [[ ! -z $table ]]; then
-        printf "action-vars for $name:\n"
+    if [[ ${#table} != 0 ]]; then
+        printf "action-vars for $act:\n"
         printf-table2 "  %col1   %col2\n" "||" "${table[@]}"
     fi
 
-    declare -a table=()
-    # declare -p action_var_options
-    local opt; for opt in ${action_options[$name]:-}; do
-        local opts=""
-        local o; for o in ${action_option_shorts[$name:$opt]//,/ }; do
+    declare -a table_opts=()
+    local vdef; for vdef in ${action_vdefs[$act]:-}; do
+        local vref pkg name mandatory default_value av_name
+        split-action-vdef-into-vars $vdef
+        local vopts=${action_vref_options[$vref]:-}
+        local opts="" sep=""
+        local o; for o in ${vopts//,/ }; do
             if [[ ${#o} == 1 ]]; then
-                opts+=" -$o"
+                opts+="$sep-$o"
             else
-                opts+=" --$o"
+                opts+="$sep--$o"
             fi
+            sep=","
         done
-        table+=("$opts <arg>||${action_option_summary[$name:$opt]}")
+        table_opts+=("$opts <arg>||override ${action_vref_summary[$vref]}")
     done
-    if [[ ! -z $table ]]; then
-        printf "\noptions for $name:\n"
-        printf-table2 "  %col1   %col2\n" "||" "${table[@]}"
+    if [[ ${#table_opts} != 0 ]]; then
+        printf "\naction-options for $act:\n"
+        printf-table2 "  %col1   %col2\n" "||" "${table_opts[@]}"
     fi
 
     if $(help-is-verbose); then
