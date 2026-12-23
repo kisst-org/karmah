@@ -25,12 +25,17 @@ init-module() {
 
     if ${module_disabled[$module]:-false}; then
         log-debug modules "skipping module $module because it is disabled"
-    elif [[ ${module_loaded[$module]:-false} == false ]]; then
+    elif ! ${module_loaded[$module]:-false}; then
         module_loaded[$module]=true
         all_modules+=" $module"
         help_level=${module_help_level[$module]:-${default_module_help_level:-basic}}
         log-trace modules "running init module for ${module}"
-        ${module}::init-module
+        if ${module_timing:-false}; then 
+            TIMEFORMAT="real timing of $module init-module %3R"
+            time ${module}::init-module
+        else
+            ${module}::init-module
+        fi
     fi
 }
 require-modules() {
