@@ -1,10 +1,10 @@
 kube::init-module() {
     add-module-summary "helper actions to work with kubernetes"
-    prepare-action-varref kube:cl  kube_cluster   cluster,cl      "the kubernetes cluster to be used"
-    prepare-action-varref kube:ns  kube_namespace namespace,ns    "the kubernetes namespace to be used"
-    prepare-action-varref kube:res kube_resource  resource,res,r  "the kubernetes resource to be used"
-    local use_action_varrefs=kube:cl,kube:ns,kube:res
+    prepare-action-var kube:cluster    @n,cl     "the kubernetes cluster to be used"
+    prepare-action-var kube:namespace  @n,ns     "the kubernetes namespace to be used"
+    prepare-action-var kube:resource   @n,res,r  "the kubernetes resource to be used"
 
+    local use_action_vars=++kube:cluster,++kube:namespace,kube:resource
     declare-action k   kubectl            "generic kubectl in the right cluster and namespace of all targets"
     #declare-action ks  kube-status    "show status of relevant resources"
 

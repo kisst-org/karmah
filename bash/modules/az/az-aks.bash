@@ -1,16 +1,16 @@
 az-aks::init-module() {
     add-module-summary "helper actions to work with kubernetes"
-    prepare-action-var az_resource_group =,rg    "the azure resource group"
-    prepare-action-var az_aks_cluster    =,cl    "the azure AKS cluster"
-    prepare-action-var az_aks_nodepools  =,pools "the node pools in the AKS cluster"
+    prepare-action-var az:resource_group @n,rg    "the azure resource group"
+    prepare-action-var az:aks_cluster    @n,cl    "the azure AKS cluster"
+    prepare-action-var az:aks_nodepools  @n,pools "the node pools in the AKS cluster"
 
-    local use_action_vars=az_resource_group,az_aks_cluster
+    local use_action_vars=az:resource_group,az:aks_cluster
 
     declare-action AKNIU  az-aks-nodepool-image-upgrade        "upgrade the OS nodeImage used in all the nodepools"
     declare-action akniv  az-aks-nodepool-image-version        "show the version of the nodeImage used in the nodepool(s)"
     # declare-action aknis  az-aks-nodepool-image-status         "show the actual and latest version of the nodeImage used in the nodepool(s)"
     declare-action aknliv az-aks-nodepool-latest-image-version "show the version of the nodeImage used in the nodepool(s)"
-    use-action-vars - az_aks_nodepools
+    use-action-vars - az:aks_nodepools
 }
 
 action::az-aks-nodepool-image-version() {

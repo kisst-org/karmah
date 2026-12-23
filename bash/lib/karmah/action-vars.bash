@@ -8,11 +8,11 @@ action-var::declare-vars() {
 }
 
 # adding vardefs to actions
-calc-action-vref-from-vdef() { local vdef={$1//=*/}; echo ${vdef//+/};  }
+calc-action-vref-from-vdef() { local vdef=${1//=*/}; echo ${vdef//+/};  }
 
 add-action-var() {
     local act=$1 vdef="$2" options="${3:-}" summary="${4:-}" 
-    local vref=$(calc-vref-from-vdef $vdef)
+    local vref=$(calc-action-vref-from-vdef $vdef)
     if [[ -z $act || $act == - ]]; then
         act=$last_added_action
     fi
@@ -22,8 +22,8 @@ add-action-var() {
     action_vdefs+=" $vdef"
 }
 prepare-action-var() {
-    local vdef="$2" options="${3:-}" summary="${4:-}" 
-    local vref=$(calc-vref-from-vdef $vdef)
+    local vdef="$1" options="${2:-}" summary="${3:-}" 
+    local vref=$(calc-action-vref-from-vdef $vdef)
     store-action-vref-options $vref "$options"
     store-action-vref-summary $vref "$summary"
 }
@@ -38,30 +38,31 @@ use-action-vars() {
 
 store-action-vref-summary() {
     local vref="$1" summary="${2:-}" 
-    if ! $(check-func-arg-is-not-empty summary); then return; fi
+    if ! $(check-func-arg-is-not-empty summary "for $vref"); then return; fi
     if [[ -v action_vref_summary[$vref] ]]; then
-        if [[ "${action_vref_summary[$vref]:-}" == "$summary" ]]; then
-            log-warn  actions.var "storing $vref summary twice to $summary"
+        if [[ "${action_vref_summary[$vref]:-}" == "$summary" ]]; then            
+            ilog-warn "storing $vref summary twice to \"$summary\""
         else
-            log-error actions.var "not overriding $vref summary with $summary"        
+            ilog-error "not overriding $vref summary with \"$summary\""       
         fi
     else
-        action_varref_summary[$vref]="$summary"
+        log-debug action.var "preparing vref \"$1\" summary: \"${2:-}\""
+        action_vref_summary[$vref]="$summary"
     fi
 }
 store-action-vref-options() {
     local vref="$1" options="${2:-}" 
-    if ! $(check-func-arg-is-not-empty options); then return; fi
+    if ! $(check-func-arg-is-not-empty options "for $vref"); then return; fi
     local name=${vref/*:/}
     options=${options//@n/$name}
     if [[ -v action_vref_options[$vref] ]]; then
         if [[ "${action_vref_options[$vref]:-}" == "$options" ]]; then
-            log-warn  actions.var "storing $vref options twice to $options"
+            ilog-warn "storing $vref options twice to $options"
         else
-            log-error actions.var "not overriding $vref options with $options"        
+            ilog-error "not overriding $vref options with $options"        
         fi
     else
-        action_vref_options[$ref]=$optref
+        action_vref_options[$vref]="$options"
         declare-action-options-for-parser "$options"
     fi
 }
@@ -69,7 +70,7 @@ store-action-vref-options() {
 check-and-store-action-vref-summary() {
     local vref=$1 summary="${2:-}"
     if [[ -z $summary ]]; then
-        if [[ ! -v action_vref_summary ]]; then 
+        if [[ ! -v action_vref_summary[$vref] ]]; then 
             log-warn actions.var "unknown summary for $vref"
         fi
     else
@@ -80,7 +81,7 @@ check-and-store-action-vref-summary() {
 check-and-store-action-vref-options() {
     local vref=$1 options="${2:-}"
     if [[ -z $options ]]; then
-        if [[ ! -v action_vref_options ]]; then 
+        if [[ ! -v action_vref_options[$vref] ]]; then 
             log-warn actions.var "unknown options for $vref"
         fi
     else

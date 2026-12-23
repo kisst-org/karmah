@@ -3,23 +3,25 @@ bao::init-module() {
 
     # see https://openbao.org/docs/concepts/duration-format/
 
-    prepare-action-varref helm:vault         -     "the vault to use"
-    prepare-action-varref helm:path          -     "the path to copy or diff"
-    prepare-action-varref helm:other_vault   -     "the other vault to copy from or compare with"
-    prepare-action-varref helm:other_path    -     "the other path to copy or diff from"
-    prepare-action-varref helm:ttl           -      "set the ttl voor a token, e.g. 30m of 0d"
-    prepare-action-varref helm:addr          -      "address/url to use for openbao"
-    prepare-action-varref helm:grep          grep,g "get/grep a pattern/field from the lookp info"
+    prepare-action-var bao:vault         @n    "the vault to use"
+    prepare-action-var bao:path          @n    "the path to copy or diff"
+    prepare-action-var bao:other_vault   @n    "the other vault to copy from or compare with"
+    prepare-action-var bao:other_path    @n    "the other path to copy or diff from"
+    prepare-action-var bao:ttl           @n     "set the ttl voor a token, e.g. 30m of 0d"
+    prepare-action-var bao:addr          @n     "address/url to use for openbao"
+    prepare-action-var bao:grep          @n,g   "get/grep a pattern/field from the lookp info"
 
-    # action_uses_unknown_args[bao]=true
+    local use_action_vars=bao:vault
     declare-action b   bao        "run any bao cmd"
     declare-action bli bao-login  "login and store the token in a file"
     declare-action blo bao-logout "remove the file with the login token"
     declare-action blv bao-login-vars  "show the vars you can export"
 
+    local use_action_vars=bao:vault,bao:path
     declare-action bpy  bao-path-yaml      "get the values of path and show in yaml format"
     declare-action bpx  bao-path-export    "get the values of path and show in format to export env vars"
 
+    local use_action_vars=bao:vault,bao:path,bao:other_vault,bao:other_path
     declare-action bpd  bao-path-diff      "compare the values of a path with another vault"
     declare-action BPCF bao-path-copy-from "copy secret from a path in other vault"
 }

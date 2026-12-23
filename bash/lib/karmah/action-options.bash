@@ -15,7 +15,7 @@ action-option::init-module() {
 declare-action-options-for-parser() {
     local options="$1"
     if [[ $options == %* ]]; then
-        options=${option#%}
+        options=${options#%}
         local o; for o in ${options//,/ }; do
             action_option_is_flag[$o]=true
         done

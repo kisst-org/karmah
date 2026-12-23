@@ -6,9 +6,9 @@ add-spaces() { local args="${*//,/ }"; echo ${args%% }; }
 first-item-in-list() { local str; for str in ${*}; do echo $str; return; done; }
 
 check-func-arg-is-not-empty() {
-    local name=$1
+    local name=$1 for=${2:-}
     if [[ -z ${!name} ]]; then
-        log-error climah "function argument $name is empty"
+        log-error climah "function argument $name is empty ${for}"
         echo false
     else
         echo true

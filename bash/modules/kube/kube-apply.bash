@@ -1,7 +1,7 @@
 kube-apply::init-module() {
     init-parent-module kube
     add-module-summary "actions to work with kubernetes apply"
-    local use_action_varrefs=kube:cl,kube:ns
+    local use_action_vars=++kube:cluster,++kube:namespace
     declare-action kd kube-diff     "compare rendered manifests with cluster (kubectl diff)"
     declare-action "" kube-apply    "apply rendered manifests with cluster (kubectl apply)"
     help_level=expert

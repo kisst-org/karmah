@@ -1,14 +1,15 @@
 kube-exec::init-module() {
     init-parent-module kube
     add-module-summary "actions to execute commands on a pod"
-    local use_action_varrefs=kube:cl,kube:ns,kube:res
+
+    local use_action_vars=++kube:cluster,++kube:namespace,kube:resource
 
     declare-action kenv kube-env          "show the environment vars of a pod (run env in a shell)"
     declare-action kup  kube-uptime       "run the uptime commando on a pod"
     declare-action ke   kube-exec         "execute a command on a pod of a resource"
     declare-action kei  kube-exec-it      "execute interactive command on a pod of a resource"
 
-    add-action-var kube-exec command cmd "command to run with kube-exec"
+    add-action-var kube-exec kube:command @n,cmd "command to run with kube-exec"
 }
 
 

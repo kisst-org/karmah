@@ -2,10 +2,10 @@ bao-approle::init-module() {
     init-parent-module bao  # for prepared vars
     add-module-summary "actions to work with bao approles and secret-id's"
 
-    prepare-action-varref  bao:secret_id     secret_id      =,sid        "the secret id"
-    prepare-action-varref  bao:policy_name   policy_name    =,policy,pol "the name of the openbao policy"
-    prepare-action-varref  bao:policy_path   policy_path    =,path,p     "bao policy path"
-    prepare-action-varref  bao:accessor      accessor       =,a          "bao secret-id/token accessor"
+    prepare-action-var  bao:secret_id     secret_id      @n,sid        "the secret id"
+    prepare-action-var  bao:policy_name   policy_name    @n,policy,pol "the name of the openbao policy"
+    prepare-action-var  bao:policy_path   policy_path    @n,path,p     "bao policy path"
+    prepare-action-var  bao:accessor      accessor       @n,a          "bao secret-id/token accessor"
 
     local use_action_vars=bao:vault,bao:secret_id
     declare-action bsl  bao-secret-id-list    "list all secret-id's for an approle"
@@ -13,6 +13,8 @@ bao-approle::init-module() {
     declare-action bsc  bao-secret-id-create  "create a new secret-id for an approle in bao"
     declare-action bsd  bao-secret-id-destroy "destroy a new secret-id for an approle in bao"
     #declare-action ""   bao-secret-id-rm-all  "remove all known approle secret-id's"
+    use-action-vars secret-id-info    bao:accessor #,secret_value
+    use-action-vars secret-id-destroy bao:accessor
 
     declare-action brl  bao-role-list      "list all approles"
     declare-action bri  bao-role-info      "lookup the info of an approle"
@@ -20,11 +22,9 @@ bao-approle::init-module() {
 
     local use_action_vars=bao:vault,bao:policy_name
     declare-action bpi  bao-policy-info    "lookup the details of a bao policy"
-    declare-action bpc  bao-policy-create  "create a bao policy" \
-       bao_policy_path
+    declare-action bpc  bao-policy-create  "create a bao policy" 
+    use-action-vars -   bao:policy_path 
 
-    use-action-varrefs secret-id-info    bao:accessor #,secret_value
-    use-action-varrefs secret-id-destroy bao:accessor
 }
 
 #######################

@@ -52,7 +52,7 @@ set-value-from-action-param() {
     local action=${action_id/^*/}
     if [[ ! -v action_param_name[$action] ]]; then return; fi
     if [[ ${action_param_name[$action]} != $param_name ]]; then return; fi
-    if [[ -v action_param_value[$action_id] ]];
+    if [[ -v action_param_value[$action_id] ]]; then
         value="${action_param_value[$action_id]}"
         log-debug actions.param "found action param $action_id:$param_name with value \"$value\""
     fi

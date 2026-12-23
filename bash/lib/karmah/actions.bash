@@ -47,8 +47,8 @@ declare-action() {
         use-action-vars $name $action_param
     fi
     action_summary[$name]="$summary"
-    if [[ -v use_action_varrefs ]]; then
-        use-action-varrefs $name ${use_action_varrefs:-}
+    if [[ -v use_action_vars ]]; then
+        use-action-vars $name ${use_action_vars}
     fi
 }
 
