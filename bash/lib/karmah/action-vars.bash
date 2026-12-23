@@ -3,12 +3,93 @@ action-var::declare-vars() {
     # the list of all vars for a specific action
     declare -gA action_vardefs=()
     # key: ref
-    declare -gA action_varref_summary=()
-    declare -gA action_varref_optref=()
-
-    declare -gA action_varref_mandatory=()
-    declare -gA action_varref_default_value=()
+    declare -gA action_vref_summary=()
+    declare -gA action_vref_options=()
 }
+
+# adding vardefs to actions
+calc-action-vref-from-vdef() { local vdef={$1//=*/}; echo ${vdef//+/};  }
+
+add-action-var() {
+    local act=$1 vdef="$2" options="${3:-}" summary="${4:-}" 
+    local vref=$(calc-vref-from-vdef $vdef)
+    if [[ -z $act || $act == - ]]; then
+        act=$last_added_action
+    fi
+    # add options and summary, if passed as arguments 3 and 4
+    check-and-store-action-vref-options $vref "$options"
+    check-and-store-action-vref-summary $vref "$summary"
+    action_vdefs+=" $vdef"
+}
+prepare-action-var() {
+    local vdef="$2" options="${3:-}" summary="${4:-}" 
+    local vref=$(calc-vref-from-vdef $vdef)
+    store-action-vref-options $vref "$options"
+    store-action-vref-summary $vref "$summary"
+}
+use-action-vars() {
+    local act=$1; vdefs=${2:-}
+    local vdef; for vdef in ${vdefs//,/ }; do
+        vdef=${vdef//%c/,} # commas in a vdef default value should be escaped as %c
+        vdef=${vdef//%%/%} # percentage in a vdef default value can be escaped as %%
+        add-action-var $act "$vdef"
+    done
+}
+
+store-action-vref-summary() {
+    local vref="$1" summary="${2:-}" 
+    if ! $(check-func-arg-is-not-empty summary); then return; fi
+    if [[ -v action_vref_summary[$vref] ]]; then
+        if [[ "${action_vref_summary[$vref]:-}" == "$summary" ]]; then
+            log-warn  actions.var "storing $vref summary twice to $summary"
+        else
+            log-error actions.var "not overriding $vref summary with $summary"        
+        fi
+    else
+        action_varref_summary[$vref]="$summary"
+    fi
+}
+store-action-vref-options() {
+    local vref="$1" options="${2:-}" 
+    if ! $(check-func-arg-is-not-empty options); then return; fi
+    local name=${vref/*:/}
+    options=${options//@n/$name}
+    if [[ -v action_vref_options[$vref] ]]; then
+        if [[ "${action_vref_options[$vref]:-}" == "$options" ]]; then
+            log-warn  actions.var "storing $vref options twice to $options"
+        else
+            log-error actions.var "not overriding $vref options with $options"        
+        fi
+    else
+        action_vref_options[$ref]=$optref
+        declare-action-options-for-parser "$options"
+    fi
+}
+
+check-and-store-action-vref-summary() {
+    local vref=$1 summary="${2:-}"
+    if [[ -z $summary ]]; then
+        if [[ ! -v action_vref_summary ]]; then 
+            log-warn actions.var "unknown summary for $vref"
+        fi
+    else
+        store-action-vref-summary $vref "$summary"
+    fi
+}
+
+check-and-store-action-vref-options() {
+    local vref=$1 options="${2:-}"
+    if [[ -z $options ]]; then
+        if [[ ! -v action_vref_options ]]; then 
+            log-warn actions.var "unknown options for $vref"
+        fi
+    else
+        store-action-vref-options $vref "$options"
+    fi
+}
+
+############
+# setting vars to values
 
 split-action-vdef-into-vars() {
     local vdef="$1"
@@ -22,107 +103,48 @@ split-action-vdef-into-vars() {
             log-warn actions.var "action-var should be in format pkg:name, will ignore $ref"
             return;;
     esac
-    ref=$pkg:$name
-    local varname=${pkg//-/_}_$name
+    vref=$pkg:$name
+    av_name=av_${pkg//-/_}_$name
 }
 
-prepare-action-varref() {
-    # TODO: check for changes in varname, options or summary
-    local ref="$1" options="${2:-}" summary="${3:-}" 
-    if [[ ! -z "$summary" ]]; then
-        if [[ "${action_varref_summary[$ref]:-}" != "$summary" ]]; then
-            log-warn actions.var "change in $ref summary to $summary"
-        fi
-    else
-        action_varref_summary[$ref]="$summary"
-    fi
-    if [[ ! -z $options && $options != - ]]; then
-        local optref=$ref # TODO other??
-        action_varref_optref[$ref]=$optref
-        options=${options//@p/$pkg}
-        options=${options//@n/$name}
-        options=${options//@v/$varname}
-        declare-action-option $optref "${options//_/-}" "override $summary"
-        if [[ ! -v action_varref_optref[$ref] && ! -z $options ]]; then
-            action_varref_optref[$ref]="$options"
-        fi
-    fi
-}
-
-add-action-var() {
-    local action=$1 vdef="$2" options="${3:-}" summary="${4:-}" 
-    # the following local vars will be defined in split-...-into-vars
-    local ref pkg name varname mandatory default_value
-    split-action-vdef-into-vars "$vdef"
-    prepare-action-varref $ref "$options" "$summary"
-}
-
-use-action-var() {
-    local action=$1; vrefs=${2:-}
-    if [[ $act == - ]]; then
-        act=$last_added_action
-    fi
-    local vdef; for vdef in ${vrefs//,/ }; do
-        local ref=${vdef/=*}
-        if [[ -v action_varref_varname[$ref] ]]; then
-            action_varrefs[$act]+=" $ref"
-        else
-            log-warn actions.var "invalid varref $varref for use in action $action"
-            return
-        fi
-        # TODO: use ref=default_value????
-    done
-}
-
-add-action-var() {
-    local act=$1 varname=$2 options=$3 summary="${4:-}"
-    if [[ -z $act || $act == - ]]; then
-        act=$last_added_action
-    fi
-    local varref=$act:${varname//=*/}
-    prepare-action-varref $varref $varname "$options" "$summary"
-    use-action-varrefs $act $varref
-}
-
-set-action-varref-value() {
-    local varref=$1
-    if [[ ! -v action_varref_varname ]]; then
-        log-error actions.var "unknown varref $varref for action $action"
+set-action-var-value() {
+    local vdef=$1
+    local vref pkg name mandatory default_value av_name
+    split-action-vdef-into-vars $vdef
+    if [[ ! -v action_vref_summary[$vref] ]]; then
+        log-error actions.var "unknown vref $ref for action $action"
         return
     fi
-    local varname=${action_varref_varname}
-    # local found=false
-    log-debug actions.var "looking for action-var $varname"
+    log-debug actions.var "looking for action-var $vref"
     local value
-    set-value-from-action-param  $action_id  $varname
+    set-value-from-action-param  $action_id  $name
     set-value-from-action-option $action_id  ${action_varref_optref[$varref]:-}
-    set-value-from-possible-vars $action_id  $varref
+    set-value-from-possible-vars $action_id  ${pkg} ${name}
     if [[ -v value ]]; then
-        log-verbose action.var "setting action-var $varname to \"$value\""
-        read $varname <<<"$value"
+        log-verbose action.var "setting action-var $av_name to \"$value\""
+        read $av_name <<<"$value"
     else
-        if ${action_var_mandatory[$act:$varname]:-false}; then
+        if ${mandatory:-false}; then
             log-warn action.var "mandatory action-var $varname for action $action is empty"
             # exit 1 # TODO, should it be possible to enable this
         else
-            value="${vardef/*:=/}"
-            if [[ $value == $vardef ]]; then
-                # there is no := construction
-                value=""
+            if [[ -v default_value ]]; then
+                value="${default_value}"
+            else
+                log-warn actions.var "no value provided for action $action_id var $vref"
             fi
         fi
     fi
 }
 
 set-value-from-possible-vars() {
-    if [[ -v value ]]; then return; fi
-    local varnames prefix=${action_var_prefix[$action:$varname]//-/_}
-    varnames+=" ${action//-/_}_$varname"
-    varnames+=" ${prefix}_$varname"
-    varnames+=" $varname"
-    varnames+=" default_${action//-/_}_$varname"
-    varnames+=" default_${prefix}_$varname"
-    varnames+=" default_$varname"
+    local action=${1//-/_} pkg=${2//-/_} name=$3
+    if [[ -v value ]]; then return; fi # already set
+    local varnames
+    varnames+=" ${action}_$name"
+    varnames+=" ${pkg}_$name"
+    varnames+=" default_${action}_$name"
+    varnames+=" default_${pkg}_$varname"
     local vn; for vn in $varnames; do
         if [[ -v $vn ]]; then
             value="${!vn}"

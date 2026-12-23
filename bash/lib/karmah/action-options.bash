@@ -1,14 +1,9 @@
 
 action-option::declare-vars() {
-    # keys action
-    declare -gA action_optrefs=()
-    # keys optref
-    declare -gA action_optref_options=()
-    declare -gA action_optref_summary=()
-    # keys options
+    # key: optname, e.g. replicas repl or R
     declare -gA action_option_exists=()
     declare -gA action_option_is_flag=()
-    # keys action_id:option action:option pkg:option and option
+    # keys: action_id:option action:option pkg:option and option
     declare -gA action_option_value=()
 }
 
@@ -17,26 +12,8 @@ action-option::init-module() {
     append-argparse-func parse-if-action-option
 }
 
-# declare-action-option ref options summ
-# - ref is @act:name or pkg:name
-#   - when @act  of the module of action @act
-#   - pkg=${action_package[${act#@}]}
-# - else
-#   - pkg=${ref/:*/}
-# - moet niet al bestaan?
-declare-action-option() {
-    local ref=$1 options="$2" summary="$3"
-    local pkg=${ref/:*}
-    if [[ $ref == @*:* ]]; then
-        local act=${pkg#@}
-        local mod=${action_module[$act]}
-        pkg=${module_package[$mod]}
-    elif [[ $ref != *:* ]]; then
-        log-warn action.opt "invalid option-ref format $ref, should be <pkg>:id"
-    fi
-    if [[ -v action_optref_options[$ref] ]]; then
-        log-warn "optref $ref already exists"
-    fi
+declare-action-options-for-parser() {
+    local options="$1"
     if [[ $options == %* ]]; then
         options=${option#%}
         local o; for o in ${options//,/ }; do
@@ -46,29 +23,8 @@ declare-action-option() {
     local o; for o in ${options//,/ }; do
         action_option_exists=()
     done
-    action_optref_options[$ref]="$options"
-    action_optref_summary[$ref]="$summary"
 }
 
-use-action-option() {
-    local act=$1 ref=$2
-    if [[ $act == - ]]; then
-        act=$last_added_action
-    fi
-    local is_flag=false
-    action_optrefs[$act]+=" $ref"
-}
-
-add-action-option() {
-    local act=$1 options="$2" summary="$3"
-    if [[ $act == - ]]; then
-        act=$last_added_action
-    fi
-    local opt1=$(get-first-item-in-list ${options//,/ })
-    local ref=@$act:$opt1
-    declare-action-option $ref "$options" "$summary"
-    use-action-option $act $ref
-}
 
 parse-if-action-option() {
     local arg="$1"

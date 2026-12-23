@@ -5,6 +5,16 @@ add-commas() { local args="${*// /,}"; echo ${args%%,}; }
 add-spaces() { local args="${*//,/ }"; echo ${args%% }; }
 first-item-in-list() { local str; for str in ${*}; do echo $str; return; done; }
 
+check-func-arg-is-not-empty() {
+    local name=$1
+    if [[ -z ${!name} ]]; then
+        log-error climah "function argument $name is empty"
+        echo false
+    else
+        echo true
+    fi
+}
+
 # returns first argument only when it is not in one of remaining arguments
 # prefix with a space if there are other elements
 # to be used to append to a list if it is not in there yet
