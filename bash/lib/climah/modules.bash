@@ -3,16 +3,24 @@ init-module-system() {
     declare -g modules=""
     declare -gA module_package=()
     declare -gA module_loaded=()
-    declare -gA module_disabled=()
+    declare -gA module_enabled=()
     declare -gA module_summary=()
     declare -gA module_parent=()
     declare -gA module_children=()
     declare -g all_modules=""
     declare -gA module_help_level=()
     : ${default_module_help_level:=basic}
-    local mod; for mod in ${disable_modules:-}; do
-        module_disabled[$mod]=true
-    done
+    module_default_enabled=true
+    if [[ -v enable_modules ]]; then
+        module_default_enabled=false
+        local mod; for mod in ${enable_modules//,/ }; do
+            module_enabled[$mod]=true
+        done
+    elif [[ -v disable_modules ]]; then
+        local mod; for mod in ${disable_modules//,/ }; do
+            module_enabled[$mod]=false
+        done
+    fi
     local mod; for mod in ${basic_help_modules:-}; do
         module_help_level[$mod]=basic
     done
@@ -23,7 +31,7 @@ init-module() {
     local package=${module/-*/}
     module_package[$module]=$package
 
-    if ${module_disabled[$module]:-false}; then
+    if ! ${module_enabled[$module]:-$module_default_enabled}; then
         log-debug modules "skipping module $module because it is disabled"
     elif ! ${module_loaded[$module]:-false}; then
         module_loaded[$module]=true
@@ -41,6 +49,7 @@ init-module() {
 require-modules() {
     local mod
     for mod in "${@}"; do
+        module_enabled[$mod]=true
         init-module $mod
     done
 }
@@ -113,9 +122,9 @@ declare-all-module-vars() {
     var_modules="$(echo $var_modules)"  # change newlines into spaces
     log-debug modules "init-vars: $var_modules"
     local mod; for mod in $var_modules; do
-        if ! ${module_disabled[$mod]:-false}; then
-            ${mod}::declare-vars
-        fi
+        # TODO: if ${module_enabled[$mod]:-$module_default_enabled}; then
+        # load all vars, even disabled modules, because required modules are not known yet
+        ${mod}::declare-vars
     done
 }
 
@@ -125,7 +134,7 @@ init-all-modules() {
     modules="$(echo $modules)"  # change newlines into spaces
     log-debug modules "loading modules: $modules"
     local mod; for mod in "$@" $modules; do
-        if ! ${module_disabled[$mod]:-false}; then
+        if ${module_enabled[$mod]:-$module_default_enabled}; then
             init-module $mod
         fi
     done

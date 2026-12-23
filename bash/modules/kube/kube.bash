@@ -1,4 +1,5 @@
 kube::init-module() {
+    require-modules actions
     add-module-summary "helper actions to work with kubernetes"
     prepare-action-var kube:cluster    @n,cl     "the kubernetes cluster to be used"
     prepare-action-var kube:namespace  @n,ns     "the kubernetes namespace to be used"

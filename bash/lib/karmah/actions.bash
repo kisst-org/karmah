@@ -11,7 +11,7 @@ actions::declare-vars() {
 }
 
 actions::init-module() {
-    require-modules loggers options commands targets
+    require-modules loggers options commands targets debug help
     add-help-topic act action "show available actions"
     append-argparse-func parse-if-action
     help_level=expert
