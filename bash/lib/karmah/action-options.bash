@@ -33,7 +33,7 @@ parse-if-action-option() {
     case $arg in
         --*) optdef=${optdef#--};;
         -?)  optdef=${optdef#-} ;;
-        ^*)  optdef=$last_parsed_action_id:{optdef#^} ;;
+        ^*)  optdef=$last_parsed_action_id:${optdef#^};;
         *)   return;;
     esac
     # format of optdef is [(act_prefix|act[^id]):]optname
