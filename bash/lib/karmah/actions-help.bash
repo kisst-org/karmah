@@ -49,3 +49,10 @@ show-all-actions-in-module() {
         printf "  %-5s %-20s %s\n" "${action_short[$a]}" $a "$(calc-action-summary $a)"
     done
 }
+
+show-help-about-topic-action() {
+    printf "All available actions:"
+    local act; for act in $(printf "%s\n" "${!action_module[@]}" | sort); do
+        printf "  %-6s %-30s %s\n" "${action_short[$act]:-}" $act "${action_summary[$act]:-no summary}"
+    done
+}
