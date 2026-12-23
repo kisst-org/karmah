@@ -29,6 +29,15 @@ prepare-action-var() {
 }
 use-action-vars() {
     local act=$1; vdefs=${2:-}
+    if [[ -z $act || $act == - ]]; then
+        act=$last_added_action
+    fi
+    if ${fast:-false}; then
+        # skip all the validation
+        ilog-debug "fast-track $act: uses $vdefs"
+        action_vdefs[$act]+=" ${vdefs//,/ }"
+        return
+    fi
     local vdef; for vdef in ${vdefs//,/ }; do
         vdef=${vdef//%c/,} # commas in a vdef default value should be escaped as %c
         vdef=${vdef//%%/%} # percentage in a vdef default value can be escaped as %%
