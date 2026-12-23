@@ -21,7 +21,7 @@ declare-action-options-for-parser() {
         done
     fi
     local o; for o in ${options//,/ }; do
-        action_option_exists=()
+        action_option_exists[$o]=true
     done
 }
 
@@ -57,7 +57,7 @@ parse-if-action-option() {
     local value
     if [[ $arg == *=* ]]; then
         value="${arg/*=/}"
-    elif ${action_option_is_flag[$opt_name]}; then
+    elif ${action_option_is_flag[$opt_name]:-false}; then
         value=true
     else
         value="$2"
@@ -87,15 +87,16 @@ get-action-option-value() {
 # - when @act, then pkg is the package of the module of action @act
 # sets the var named "value"
 set-value-from-action-option() {
-    local actid=$1 ref="$2"
+    local actid=$1 vref="$2"
     if [[ -v value ]]; then return; fi
-    if [[ -z $ref ]]; then return; fi
+    if [[ -z $vref ]]; then return; fi
     local act=${actid/^*/}
-    local pkg=${get-optref-package $ref}
-    local options=${action_optref_options[$ref]}
+    local pkg=${vref//:*/}
+    local options=${action_vref_options[$vref]}
     local prefix; for prefix in $actid: $act: ${action_short[$act]:-}: ${pkg}: ""; do
         local opt; for opt in ${options//,/ }; do
             local key=$prefix$opt
+            : ${full_option_name:=$opt}
             # log-trace actions.opt "checking $key for $action_id:$full_option_name"
             if [[ -v action_option_value[$key] ]]; then
                 value="${action_option_value[$key]}"
@@ -104,7 +105,7 @@ set-value-from-action-option() {
             fi
         done
     done
-    if ${action_option_is_flag[$full_option_name]}; then
+    if ${action_option_is_flag[$full_option_name]:-false}; then
         log-debug actions.opt "use false for flag option $action_id:$full_option_name"
         value=false
     else

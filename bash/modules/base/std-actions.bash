@@ -20,7 +20,7 @@ std-actions::init-module() {
 }
 
 action::echo() {
-    echo $text
+    echo $av_std_text
     action_already_run[echo]=false # will be asked again if ask is run multiple times
 }
 

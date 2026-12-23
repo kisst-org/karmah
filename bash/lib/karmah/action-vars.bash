@@ -128,7 +128,7 @@ set-action-var-value() {
     log-debug actions.var "looking for action-var $vref"
     local value
     set-value-from-action-param  $action_id  $name
-    set-value-from-action-option $action_id  ${action_varref_optref[$varref]:-}
+    set-value-from-action-option $action_id  $vref
     set-value-from-possible-vars $action_id  ${pkg} ${name}
     if [[ -v value ]]; then
         log-verbose action.var "setting action-var $av_name to \"$value\""

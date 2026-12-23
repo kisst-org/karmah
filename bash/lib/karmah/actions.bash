@@ -105,9 +105,11 @@ run-action() {
 
     local module=${action_module[$action]:-} # This can be used in actions
     log-verbose actions "running $action for ${target_name:-$target_path}"
-    local vref; for vref in ${action_varrefs[$action]:-}; do
-        local av_${action_varref_varname[$vref]}
-        set-action-var-value $vref
+    local vdef; for vdef in ${action_vdefs[$action]:-}; do
+        local vref pkg name mandatory default_value av_name
+        split-action-vdef-into-vars $vdef
+        local $av_name
+        set-action-var-value $vdef
     done
     local method=$(find-klass-method $karmah_klass action::$action)
     if [[ -z $method ]]; then
