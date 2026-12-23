@@ -14,16 +14,13 @@ show-help-about-action() {
         split-action-vdef-into-vars $vdef
         table+=("${av_name#av_}||${action_vref_summary[$vref]:-no summary}")
         local vopts=${action_vref_options[$vref]:-}
-        local opts="" sep=""
+        local dash="--" first_opt last_opt
         local o; for o in ${vopts//,/ }; do
-            if [[ ${#o} == 1 ]]; then
-                opts+="$sep-$o"
-            else
-                opts+="$sep--$o"
-            fi
-            sep=","
+            if [[ ${#o} == 1 ]]; then  dash="-"; fi
+            table_opts+=("${dash}[$pkg:]$o <arg>||override ${action_vref_summary[$vref]}")
+            : ${first_opt:=$o}
+            last_opt=$o
         done
-        table_opts+=("$opts <arg>||override ${action_vref_summary[$vref]}")
     done
     if [[ ${#table} != 0 ]]; then
         printf "action-vars for $act:\n"
@@ -32,8 +29,14 @@ show-help-about-action() {
     if [[ ${#table_opts} != 0 ]]; then
         printf "\naction-options for $act:\n"
         printf-table2 "  %col1   %col2\n" "||" "${table_opts[@]}"
+        printf "\nInstead of [<package>:] prefix, one can also prefix with action name or action_id, e.g.\n"
+        printf "  --${act}:$first_opt\n"
+        printf "  --${act}^1:$last_opt\n"
+        if [[ -v action_short[$act] ]]; then
+            printf "or use the short name of the action, e.g.\n"
+            printf "   --${action_short[$act]}:$first_opt\n"
+        fi
     fi
-
     if $(help-is-verbose); then
         printf "Code:\n"
         type action::$name| tail -n +2
