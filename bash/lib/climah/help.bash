@@ -95,15 +95,6 @@ cat <<EOF
   ${climah_prog_name} [options...] [actions...] [targets...]
 Run one or more actions for each target
 
-Options:
-$(list-help-items $options)
-
-Commands:
-$(list-help-items $commands)
-
-Actions: (run for each target)
-$(list-help-items $actions)
-
 See additional help topics with
    ${climah_prog_name} help topic
 EOF
