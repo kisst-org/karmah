@@ -50,6 +50,7 @@ declare-action() {
     if [[ -v use_action_vars ]]; then
         use-action-vars $name ${use_action_vars}
     fi
+    add-help-item "$short" $name action:$name "${action_param:-}" "$summary"
 }
 
 strip-action-prefix() {
