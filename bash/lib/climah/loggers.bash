@@ -142,6 +142,19 @@ log-verbose() { log-at-level verbose $1 "$2"; }
 log-debug()   { log-at-level debug $1 "$2"; }
 log-trace()   { log-at-level trace $1 "$2"; }
 
+ilog-error()     { log-at-level error   init.${module:-core} "init: $1"; }
+ilog-warn()      { log-at-level warn    init.${module:-core} "init: $1"; }
+ilog-info()      { log-at-level info    init.${module:-core} "init: $1"; }
+ilog-verbose()   { log-at-level verbose init.${module:-core} "init: $1"; }
+ilog-debug()     { log-at-level debug   init.${module:-core} "init: $1"; }
+ilog-trace()     { log-at-level trace   init.${module:-core} "init: $1"; }
+
+mlog-error()     { log-at-level error   ${module:-core} "$1"; }
+mlog-warn()      { log-at-level warn    ${module:-core} "$1"; }
+mlog-info()      { log-at-level info    ${module:-core} "$1"; }
+mlog-verbose()   { log-at-level verbose ${module:-core} "$1"; }
+mlog-debug()     { log-at-level debug   ${module:-core} "$1"; }
+mlog-trace()     { log-at-level trace   ${module:-core} "$1"; }
 
 function print-stack-trace() {
     local offset=${1:-1}
