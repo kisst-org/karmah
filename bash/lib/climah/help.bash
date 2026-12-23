@@ -92,10 +92,13 @@ show-basic-help() {
         actions+=" $mod::action"
     done
 cat <<EOF
+
+Syntax
   ${climah_prog_name} [options...] [actions...] [targets...]
 Run one or more actions for each target
 
 See additional help topics with
-   ${climah_prog_name} help topic
+   ${climah_prog_name} help <topic ...>
+Where topic can be topic, actions, commands, options, ...
 EOF
 }

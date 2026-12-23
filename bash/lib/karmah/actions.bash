@@ -11,7 +11,7 @@ actions::declare-vars() {
 }
 
 actions::init-module() {
-    require-modules loggers options commands targets debug help
+    require-modules loggers options commands targets debug help help-topics
     add-help-topic act action "show available actions"
     append-argparse-func parse-if-action
     help_level=expert
@@ -28,7 +28,7 @@ action::debug-print-action-var() { command::debug-print-var "$1"; }
 declare-action() {
     local short=$1 name=$2 summary="${3:-}"
     last_added_action=$name
-    log-trace actions "adding action: ${@}"
+    log-debug actions "declaring action: ${*}"
     if ! $(function-exists action::$name) ; then
         log-error actions "adding action $name without function action::$name in module $module"
         exit 1
