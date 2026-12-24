@@ -9,7 +9,6 @@ log-cmd::init-module() {
 option::show-script() {
     logger_config[level:cmd]=verbose
     set-option-value dry-run true
-    option::yes
 }
 
 run-info-cmd()    { run-log-cmd info    "$@"; }

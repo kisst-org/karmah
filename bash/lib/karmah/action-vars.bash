@@ -144,7 +144,7 @@ set-action-var-value() {
                 log-verbose actions.opt "setting flag action-var $av_name to \"false\""
                 value=false
             else
-                log-warn actions.var "no value provided for action $action_id var $vref"
+                log-verbose actions.var "no value provided for action $action_id var $vref"
             fi
         fi
     fi
