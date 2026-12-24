@@ -1,4 +1,4 @@
-#!/bin/env bash
+#!/usr/bin/env bash
 
 basedir=$(dirname $(dirname $(readlink -f ${BASH_SOURCE[0]})))/bash
 prog="${1:-karmah}"
