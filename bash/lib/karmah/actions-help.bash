@@ -14,12 +14,16 @@ show-help-about-action() {
         split-action-vdef-into-vars $vdef
         table+=("${av_name#av_}||${action_vref_summary[$vref]:-no summary}")
         local vopts=${action_vref_options[$vref]:-}
-        local dash="--" first_opt last_opt
-        local o; for o in ${vopts//,/ }; do
-            if [[ ${#o} == 1 ]]; then  dash="-"; fi
-            table_opts+=("${dash}[$pkg:]$o <arg>||override ${action_vref_summary[$vref]}")
-            : ${first_opt:=$o}
-            last_opt=$o
+        local dash="-" first_opt last_opt
+        local prefixes="-"
+        if $(help-is-verbose); then prefixes="-$act: -$pkg: -"; fi
+        local prefix; for prefix in ${prefixes[@]}; do
+            local o; for o in ${vopts//,/ }; do
+                if [[ ${#o} == 1 ]]; then  dash=""; fi
+                table_opts+=("${dash}$prefix$o ...||override ${action_vref_summary[$vref]}")
+                : ${first_opt:=$o}
+                last_opt=$o
+            done
         done
     done
     if [[ ${#table} != 0 ]]; then
@@ -39,7 +43,7 @@ show-help-about-action() {
     fi
     if $(help-is-verbose); then
         printf "Code:\n"
-        type action::$name| tail -n +2
+        type action::$act| tail -n +2
     fi
 }
 
