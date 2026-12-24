@@ -29,17 +29,20 @@ show-help-about-action() {
         local vdef; for vdef in ${action_vdefs[$act]:-}; do
             local vref pkg name mandatory default_value av_name
             split-action-vdef-into-vars $vdef
+            local arg="..."
             local vopts=${action_vref_options[$vref]:-}
             local dash="-" first_opt last_opt
-            local lst=""
+            local lst="" sep=""
             local o; for o in ${vopts//,/ }; do
+                if ${action_option_is_flag[$o]:-false}; then arg=""; fi
                 if [[ ${#o} == 1 ]]; then  dash=""; fi
-                lst+=" ${dash}${prefix//@p/$pkg}$o"
+                lst+="$sep${dash}${prefix//@p/$pkg}$o"
+                sep=", "
                 : ${first_opt:=$o}
                 last_opt=$o
             done
             if [[ ! -z $lst ]]; then
-                table_opts+=("$lst ...||override ${action_vref_summary[$vref]}")
+                table_opts+=("$lst $arg||override ${action_vref_summary[$vref]}")
             fi
         done
     done
