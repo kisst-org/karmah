@@ -148,7 +148,7 @@ action::helm-uninstall() {
 
 action::helm-get-manifests() {
     local release=${release:=$(basename $target_name)}
-    log-info helm "helm-get-manifests from helm release ${release} in namespace $kube_namespace to ${manifest_dir}"
+    log-info helm "helm-get-manifests from helm release ${release} in namespace $av_kube_namespace to ${manifest_dir}"
     run-verbose-cmd rm -rf ${manifest_dir}
     run-verbose-cmd mkdir -p ${manifest_dir}
     run-verbose-cmd helm get manifest $release $(helm-cluster-options) \| split-yaml-docs-into-files
@@ -162,11 +162,11 @@ action::helm-diff() {
     run-pre-actions render
     # do a check status to see if the release exists
     local release=${release:=$(basename $target_name)}
-    log-debug helm "checking for helm release ${release} in namespace $kube_namespace"
+    log-debug helm "checking for helm release ${release} in namespace $av_kube_namespace"
     ignore_cmd_exit_code=true
     run-verbose-cmd helm status $release $(helm-cluster-options) >/dev/null
     if [[ ${cmd_exit_code:-0} != 0 ]] ; then
-        log-info helm "helm release $release does not yet exist in namespace $kube_namespace, skipping helm-diff"
+        log-info helm "helm release $release does not yet exist in namespace $av_kube_namespace, skipping helm-diff"
         return 0;
     fi
 

@@ -28,7 +28,7 @@ data:
 kind: Secret
 metadata:
     name: ${secret_name}
-    namespace: ${kube_namespace}
+    namespace: ${av_kube_namespace}
 type: Opaque
 EOF
 }
