@@ -95,9 +95,9 @@ set-value-from-action-option() {
     local options=${action_vref_options[$vref]}
     local prefix; for prefix in $actid: $act: ${action_short[$act]:-}: ${pkg}: ""; do
         local opt; for opt in ${options//,/ }; do
+            is_flag=${action_option_is_flag[$opt]:-false}
             local key=$prefix$opt
             : ${full_option_name:=$opt}
-            # log-trace actions.opt "checking $key for $action_id:$full_option_name"
             if [[ -v action_option_value[$key] ]]; then
                 value="${action_option_value[$key]}"
                 log-debug actions.opt "found option value for $action_id:$full_option_name, $key=$value"
@@ -105,12 +105,6 @@ set-value-from-action-option() {
             fi
         done
     done
-    if ${action_option_is_flag[$full_option_name]:-false}; then
-        log-debug actions.opt "use false for flag option $action_id:$full_option_name"
-        value=false
-    else
-        log-trace actions.opt "no value found for option $action_id:$full_option_name"
-    fi
 }
 
 get-optref-pkg() {

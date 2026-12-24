@@ -71,7 +71,7 @@ store-action-vref-options() {
             ilog-error "not overriding $vref options with $options"        
         fi
     else
-        action_vref_options[$vref]="$options"
+        action_vref_options[$vref]="${options#%}"
         declare-action-options-for-parser "$options"
     fi
 }
@@ -126,7 +126,7 @@ set-action-var-value() {
         return
     fi
     log-debug actions.var "looking for action-var $vref"
-    local value
+    local value is_flag=false
     set-value-from-action-param  $action_id  $name
     set-value-from-action-option $action_id  $vref
     set-value-from-possible-vars $action_id  ${pkg} ${name}
@@ -140,6 +140,9 @@ set-action-var-value() {
         else
             if [[ -v default_value ]]; then
                 value="${default_value}"
+            elif ${is_flag}; then
+                log-verbose actions.opt "setting flag action-var $av_name to \"false\""
+                value=false
             else
                 log-warn actions.var "no value provided for action $action_id var $vref"
             fi
@@ -154,7 +157,7 @@ set-value-from-possible-vars() {
     varnames+=" ${action}_$name"
     varnames+=" ${pkg}_$name"
     varnames+=" default_${action}_$name"
-    varnames+=" default_${pkg}_$varname"
+    varnames+=" default_${pkg}_$name"
     local vn; for vn in $varnames; do
         if [[ -v $vn ]]; then
             value="${!vn}"
