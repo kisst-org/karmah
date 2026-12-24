@@ -18,12 +18,16 @@ show-help-about-action() {
         local prefixes="-"
         if $(help-is-verbose); then prefixes="-$act: -$pkg: -"; fi
         local prefix; for prefix in ${prefixes[@]}; do
+            local lst=""
             local o; for o in ${vopts//,/ }; do
                 if [[ ${#o} == 1 ]]; then  dash=""; fi
-                table_opts+=("${dash}$prefix$o ...||override ${action_vref_summary[$vref]}")
+                lst+=" ${dash}$prefix$o"
                 : ${first_opt:=$o}
                 last_opt=$o
             done
+            if [[ ! -z $lst ]]; then
+                table_opts+=("$lst ...||override ${action_vref_summary[$vref]}")
+            fi
         done
     done
     if [[ ${#table} != 0 ]]; then
@@ -41,7 +45,7 @@ show-help-about-action() {
             printf "   --${action_short[$act]}:$first_opt\n"
         fi
     fi
-    if $(help-is-verbose); then
+    if $(help-is-debug); then
         printf "Code:\n"
         type action::$act| tail -n +2
     fi
