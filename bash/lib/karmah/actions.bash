@@ -108,8 +108,10 @@ run-action() {
     local vdef; for vdef in ${action_vdefs[$action]:-}; do
         local vref pkg name mandatory default_value av_name
         split-action-vdef-into-vars $vdef
-        local $av_name
+        local $av_name 
         set-action-var-value $vdef
+        # clear the source vars for debugging
+        local ${pkg//-/_}_$name ${action//-/_}_$name
     done
     local method=$(find-klass-method $karmah_klass action::$action)
     if [[ -z $method ]]; then
