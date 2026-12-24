@@ -16,7 +16,7 @@ helm::init-module() {
 
 
 
-    local use_action_vars=++kube:cluster,++kube:namespace,++helm:chart
+    local use_action_vars=++kube:cluster,++kube:namespace,++helm:chart,++helm:release
     declare-action hd helm-diff           "run diff for target vs helm deployed manifests"
     declare-action HU helm-upgrade        "run helm upgrade --install for target"
     help_level=expert
@@ -66,9 +66,8 @@ run-helm-simple() {
 
 run-helm() {
     local subcmd=$1 args=${@:2}
-    # : ${release:=$(basename $target_name)} # TODO: remove
     local opts="$(helm-cluster-options)"
-    opts+=" $release"
+    opts+=" $av_helm_release"
     opts+=" $(calc-helm-chart-options)"
     if [[ ! -z ${post_renderer:-} ]]; then
         opts+=" --post-renderer ${post_renderer}"
@@ -115,7 +114,7 @@ action::helm-upgrade() {
     # always is needed, if previously rendered, diffed to other manifest_dir
     run-pre-actions update,always:render,always:helm-diff,always:ask
     local bg=$(get-option-value bg false)
-    log-info helm "helm-upgrade release $release"
+    log-info helm "helm-upgrade release $av_helm_release"
     : ${atomic_wait:=--wait --rollback-on-failure --timeout ${wait_timeout:-4m}}
     if $bg; then
         climah_wait_for_jobs="fg %%"
@@ -147,26 +146,26 @@ action::helm-uninstall() {
 }
 
 action::helm-get-manifests() {
-    local release=${release:=$(basename $target_name)}
-    log-info helm "helm-get-manifests from helm release ${release} in namespace $av_kube_namespace to ${manifest_dir}"
+    local release=${av_helm_release:=$(basename $target_name)}
+    log-info helm "helm-get-manifests from helm release ${av_helm_release} in namespace $av_kube_namespace to ${manifest_dir}"
     run-verbose-cmd rm -rf ${manifest_dir}
     run-verbose-cmd mkdir -p ${manifest_dir}
-    run-verbose-cmd helm get manifest $release $(helm-cluster-options) \| split-yaml-docs-into-files
+    run-verbose-cmd helm get manifest $av_helm_release $(helm-cluster-options) \| split-yaml-docs-into-files
 }
 
 action::helm-ls()       { run-helm-simple ls; }
-action::helm-history()  { run-helm-simple history $release; }
-action::helm-get-values() { run-helm-simple get values $release $argparse_remaining_args; }
+action::helm-history()  { run-helm-simple history $av_helm_release; }
+action::helm-get-values() { run-helm-simple get values $av_helm_release $argparse_remaining_args; }
 action::helm-get-diff() { action::helm-diff; } # TODO: deprecated
 action::helm-diff() {
     run-pre-actions render
     # do a check status to see if the release exists
-    local release=${release:=$(basename $target_name)}
-    log-debug helm "checking for helm release ${release} in namespace $av_kube_namespace"
+    local release=${av_helm_release:=$(basename $target_name)}
+    log-debug helm "checking for helm release ${av_helm_release} in namespace $av_kube_namespace"
     ignore_cmd_exit_code=true
-    run-verbose-cmd helm status $release $(helm-cluster-options) >/dev/null
+    run-verbose-cmd helm status $av_helm_release $(helm-cluster-options) >/dev/null
     if [[ ${cmd_exit_code:-0} != 0 ]] ; then
-        log-info helm "helm release $release does not yet exist in namespace $av_kube_namespace, skipping helm-diff"
+        log-info helm "helm release $av_helm_release does not yet exist in namespace $av_kube_namespace, skipping helm-diff"
         return 0;
     fi
 
@@ -191,7 +190,7 @@ render-helm() {
 action::helm-import() {
     log-info helm "helm-import for $target_name"
     # based on https://github.com/jzbruno/helm-import/blob/main/helm-import.sh
-    run-helm template \| run-kubectl annotate -f- "meta.helm.sh/release-name=${release}" "meta.helm.sh/release-namespace=${namespace}" --overwrite || true
+    run-helm template \| run-kubectl annotate -f- "meta.helm.sh/release-name=${av_helm_release}" "meta.helm.sh/release-namespace=${namespace}" --overwrite || true
     run-helm template \| run-kubectl label -f- "app.kubernetes.io/managed-by=Helm" --overwrite || true
 }
 
