@@ -16,7 +16,7 @@ helm::init-module() {
 
 
 
-    local use_action_vars=kube:cluster,kube:namespace,helm:chart
+    local use_action_vars=++kube:cluster,++kube:namespace,++helm:chart
     declare-action hd helm-diff           "run diff for target vs helm deployed manifests"
     declare-action HU helm-upgrade        "run helm upgrade --install for target"
     help_level=expert
@@ -220,14 +220,14 @@ helm-update-value-path() {
 }
 
 helm-cluster-options() {
-    local cluster=${1:-$kube_cluster}
+    local cluster=${1:-$av_kube_cluster}
     local context="$(kall-method kube-cluster-context $cluster)"
     local cfg="$(kall-method kube-cluster-config $cluster)"
     local opt=""
     if [[ $cfg != default ]]; then
         opt="--kubeconfig $cfg " # extra space at end
     fi
-    opt+="--kube-context ${context} -n $kube_namespace"
+    opt+="--kube-context ${context} -n $av_kube_namespace"
     echo $opt
 }
 
