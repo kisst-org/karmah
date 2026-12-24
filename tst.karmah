@@ -1,4 +1,7 @@
 karmah_klass=base
-cluster=tst-cluster
-namespace=tst-ns
+kube_cluster=tst-cluster
+kube_namespace=tst-ns
 kube_scale_replicas=42
+helm_chart=tst-chart
+helm_release=tst-releas
+renderer=helm
