@@ -8,20 +8,33 @@ show-help-about-action() {
     echo
     show-text-for-help-item $key
 
-    declare -a table=() table_opts
+    declare -a table=()
     local vdef; for vdef in ${action_vdefs[$act]:-}; do
         local vref pkg name mandatory default_value av_name
         split-action-vdef-into-vars $vdef
         table+=("${av_name#av_}||${action_vref_summary[$vref]:-no summary}")
-        local vopts=${action_vref_options[$vref]:-}
-        local dash="-" first_opt last_opt
-        local prefixes="-"
-        if $(help-is-verbose); then prefixes="-$act: -$pkg: -"; fi
-        local prefix; for prefix in ${prefixes[@]}; do
+    done
+    if [[ ${#table} != 0 ]]; then
+        printf "action-vars for $act:\n"
+        printf-table2 "  %col1   %col2\n" "||" "${table[@]}"
+    fi
+
+    declare -a table_opts=()
+    local prefixes="-"
+    if $(help-is-verbose); then prefixes="-$act: -@p: -"; fi
+    if $(help-is-debug) && [[ -v action_short[$act] ]]; then 
+        prefixes="-$act: -${action_short[$act]}: -@p: -"; 
+    fi
+    local prefix; for prefix in ${prefixes[@]}; do
+        local vdef; for vdef in ${action_vdefs[$act]:-}; do
+            local vref pkg name mandatory default_value av_name
+            split-action-vdef-into-vars $vdef
+            local vopts=${action_vref_options[$vref]:-}
+            local dash="-" first_opt last_opt
             local lst=""
             local o; for o in ${vopts//,/ }; do
                 if [[ ${#o} == 1 ]]; then  dash=""; fi
-                lst+=" ${dash}$prefix$o"
+                lst+=" ${dash}${prefix//@p/$pkg}$o"
                 : ${first_opt:=$o}
                 last_opt=$o
             done
@@ -30,10 +43,6 @@ show-help-about-action() {
             fi
         done
     done
-    if [[ ${#table} != 0 ]]; then
-        printf "action-vars for $act:\n"
-        printf-table2 "  %col1   %col2\n" "||" "${table[@]}"
-    fi
     if [[ ${#table_opts} != 0 ]]; then
         printf "\naction-options for $act:\n"
         printf-table2 "  %col1   %col2\n" "||" "${table_opts[@]}"
@@ -45,7 +54,7 @@ show-help-about-action() {
             printf "   --${action_short[$act]}:$first_opt\n"
         fi
     fi
-    if $(help-is-debug); then
+    if $(help-is-trace); then
         printf "Code:\n"
         type action::$act| tail -n +2
     fi
@@ -57,7 +66,7 @@ show-all-actions-in-module() {
     if [[ -z $actions ]]; then return; fi
     echo actions:
     local a; for a in $actions; do
-        printf "  %-5s %-20s %s\n" "${action_short[$a]}" $a "$(calc-action-summary $a)"
+        printf "  %-5s %-20s %s\n" "${action_short[$a]:-}" $a "$(calc-action-summary $a)"
     done
 }
 

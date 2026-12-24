@@ -9,6 +9,7 @@ help::init-module() {
 
 help-is-verbose() { logger-shows-level help verbose; }
 help-is-debug() { logger-shows-level help debug; }
+help-is-trace() { logger-shows-level help trace; }
 
 set-help-level() {
     local level=$1; shift
