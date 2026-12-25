@@ -13,8 +13,6 @@ helm::init-module() {
     prepare-action-var helm:wait_timeout   @n,   "the timeout waiting for a helm upgrade or install"
     prepare-action-var helm:post_renderer  @n,   "a helm post renderer to be run"
 
-
-
     local use_action_vars=++kube:cluster,++kube:namespace,++helm:chart,++helm:release,helm:value_files,helm:manifest_dir
     declare-action hr helm-render         "run helm template"
     declare-action hd helm-diff           "run diff for target vs helm deployed manifests"
@@ -132,12 +130,9 @@ action::helm-upgrade() {
     else
         run-helm upgrade --install --create-namespace ${atomic_wait}
     fi
-    local old_to_dir=${to_dir:-}
-    local to_dir="${deploy_dir:-deployed/manifests}"
-    if [[ $to_dir != $old_to_dir ]]; then
-        log-info helm "re-rendering to $to_dir"
-        run-action always:render
-    fi
+    local manifest_dir="${deploy_dir:-deployed/manifests}"
+    log-info helm "re-rendering to $manifest_dir"
+    run-action always:render
 }
 
 action::helm-install() {

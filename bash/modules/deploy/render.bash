@@ -1,8 +1,6 @@
 
 render::init-module() {
     add-module-summary "actions to render manifests"
-    declare -g to_dir
-
     prepare-action-var renderer     = "tool used to render (e.g. helm, kustomize or ytt)"
     prepare-action-var manifest_dir = "directory where manifests are rendered"
     # TODO: redesign manifest_dir that is input to many actions, and --to
@@ -12,26 +10,15 @@ render::init-module() {
     help_level=expert
     declare-action "" compare   "render manifests to --to <path> (default tmp/manifests) and then compare with --with path (default deployed/manifests)"
     declare-action rm render-rm "remove all rendered manifests"
-
-    add-func-option "" to    path  "other path to render to (default is deployed/manifests)"
-    add-func-option "" with  path  "used for comparison between two manifest trees"
     add-flag-option T  tmp         "render to tmp/manifests (already default), do not commit"
 
 }
 
-option::to()        { to_dir="${2%%/}"; argparse_parse_count=2; }
-option::with()      { with_dir="${2%%/}"; argparse_parse_count=2; }
 
 action::render() {
     run-pre-actions update
-    local tmp=$(get-option-value tmp false)
-    manifest_dir="${to_dir:-tmp/manifests}/${target_name}"
-    log-info render "render with ${renderer} to ${manifest_dir}"
-    run-verbose-cmd rm -rf ${manifest_dir}
-    run-verbose-cmd mkdir -p ${manifest_dir}
-    change-paths $manifest_dir
     for r in ${renderer//,/ }; do
-        render-$r
+        run-actions $renderer-render
     done
 }
 
