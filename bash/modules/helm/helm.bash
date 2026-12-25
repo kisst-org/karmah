@@ -5,6 +5,7 @@ helm::init-module() {
 
     prepare-action-var helm:json_path      @n,path,p   "the path to show from helm values "
     prepare-action-var helm:value_files    @n,   "a list of the helm values files"
+    prepare-action-var helm:manifest_dir   @n,to "the directory where manifests will be rendered to"
     prepare-action-var helm:chart          @n,   "the helm chart to use"
     prepare-action-var helm:chart_version  @n,   "the version of the helm chart"
     prepare-action-var helm:atomic_wait    @n,   "deprecated"
@@ -14,7 +15,7 @@ helm::init-module() {
 
 
 
-    local use_action_vars=++kube:cluster,++kube:namespace,++helm:chart,++helm:release,helm:value_files
+    local use_action_vars=++kube:cluster,++kube:namespace,++helm:chart,++helm:release,helm:value_files,helm:manifest_dir
     declare-action hr helm-render         "run helm template"
     declare-action hd helm-diff           "run diff for target vs helm deployed manifests"
     declare-action HU helm-upgrade        "run helm upgrade --install for target"
@@ -35,23 +36,21 @@ helm::init-module() {
 }
 
 add-optional-helm-values-file() {
-    local f=($1)
+    local f=$1
     if [[ -f $f ]]; then
         log-debug helm "adding values file $f"
-        helm_value_files+=("$f")
+        helm_value_files+=" $f"
     else
         log-debug helm "skipping values file $f"
     fi
 }
 
 calc-helm-chart-options() {
-    case ${chart_location:-local} in
-        local)   echo $chart;;
-        remote)  echo "$chart_name --repo $chart_repo  --version $chart_version";;
-        oci)     echo "$chart_oci --version $chart_version";;
-        pulled)  echo helm/charts/$chart_name-$chart_version ;;
-        *) log-error helm "unknown chart_location $chart_location"; exit 1;;
-    esac
+    if [[ -z ${av_helm_chart_version:-} ]]; then
+        echo $av_helm_chart
+    else
+        echo "$av_helm_chart --version $av_helm_chart_version"
+    fi
 }
 
 run-helm-simple() {
@@ -61,8 +60,19 @@ run-helm-simple() {
 }
 
 action::helm-render() { 
-    render-helm; 
+    local to_dir="${av_manifest_dir:-tmp/manifests}/${target_name}"
+    log-info render "render with helm template to ${to_dir}"
+    run-verbose-cmd rm -rf ${to_dir}
+    run-verbose-cmd mkdir -p ${to_dir}
+    change-paths $to_dir
+    run-helm template \| split-yaml-docs-into-files $to_dir
 }
+render-helm() {
+    use-paths ${helm_value_files}
+    run-helm template \| split-yaml-docs-into-files $manifest_dir
+}
+
+
 run-helm() {
     local subcmd=$1 args=${@:2}
     local opts="$(helm-cluster-options)"
@@ -71,7 +81,7 @@ run-helm() {
     if [[ ! -z ${post_renderer:-} ]]; then
         opts+=" --post-renderer ${post_renderer}"
     fi
-    local f; for f in ${value_files[@]}; do
+    local f; for f in ${av_helm_value_files}; do
         opts+=" -f ${f}";
     done
     run-verbose-cmd helm $subcmd $opts $args
@@ -149,15 +159,14 @@ action::helm-get-manifests() {
     log-info helm "helm-get-manifests from helm release ${av_helm_release} in namespace $av_kube_namespace to ${manifest_dir}"
     run-verbose-cmd rm -rf ${manifest_dir}
     run-verbose-cmd mkdir -p ${manifest_dir}
-    run-verbose-cmd helm get manifest $av_helm_release $(helm-cluster-options) \| split-yaml-docs-into-files
+    run-verbose-cmd helm get manifest $av_helm_release $(helm-cluster-options) \| split-yaml-docs-into-files $manifest_dir
 }
 
 action::helm-ls()       { run-helm-simple ls; }
 action::helm-history()  { run-helm-simple history $av_helm_release; }
 action::helm-get-values() { run-helm-simple get values $av_helm_release $argparse_remaining_args; }
-action::helm-get-diff() { action::helm-diff; } # TODO: deprecated
 action::helm-diff() {
-    run-pre-actions render
+    run-pre-actions helm-render
     # do a check status to see if the release exists
     local release=${av_helm_release:=$(basename $target_name)}
     log-debug helm "checking for helm release ${av_helm_release} in namespace $av_kube_namespace"
@@ -168,7 +177,7 @@ action::helm-diff() {
         return 0;
     fi
 
-    local render_dir=$manifest_dir
+    local render_dir="${av_manifest_dir:-tmp/manifests}/${target_name}"
     local get_dir=${with_dir:-tmp/get}/${target_name}
     log-info helm "helm-diff ${get_dir} with rendered ${render_dir}"
     local manifest_dir=$get_dir
@@ -179,11 +188,6 @@ action::helm-diff() {
 
 action::helm-print-value() {
     helm-get-path-value $json_path
-}
-
-render-helm() {
-    use-paths ${helm_value_files[@]}
-    run-helm template \| split-yaml-docs-into-files
 }
 
 action::helm-import() {
@@ -202,7 +206,7 @@ helm-get-path-value() {
         # TODO: this only works for local charts
         local chart_values_file=${chart}/values.yaml
     fi
-    for f in ${chart_values_file:-} ${value_files[@]}; do
+    for f in ${chart_values_file:-} ${value_files}; do
         local val=$(yq $path $f)
         if [[ $val != null ]]; then result=$val; fi
     done
@@ -211,7 +215,10 @@ helm-get-path-value() {
 
 helm-update-value-path() {
     local path="$1" value="$2"
-    local val_file=${helm_value_files[@]:(-1)}
+    local val_file # find last value file
+    local f; for f in $helm_value_files; do
+        val_file=f
+    done
     log-verbose helm "updating $path to \"$value\""
     run-verbose-cmd yq -i $path=\"$value\"   $val_file
     change-paths $val_file

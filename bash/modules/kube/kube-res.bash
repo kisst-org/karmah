@@ -23,7 +23,7 @@ action::kube-get-manifests() {
     log-info kube "kube get manifests  ${target_name} to ${manifest_dir}"
     run-verbose-cmd rm -rf ${manifest_dir}
     run-verbose-cmd mkdir -p ${manifest_dir}
-    run-verbose-cmd kubectl $(kubectl-options) get deploy,svc,sts,cm,ingress -o yaml \| split-yaml-items-into-files
+    run-verbose-cmd kubectl $(kubectl-options) get deploy,svc,sts,cm,ingress -o yaml \| split-yaml-items-into-files $manifest_dir
     ignore_files=configmap_kube-root-ca.crt.yaml
     ignore_files+=" deployment_ingress-nginx-controller.yaml"
     ignore_files+=" service_ingress-nginx-controller-admission.yaml"
@@ -44,7 +44,7 @@ action::kube-backup() {
     local manifest_dir="$(get-option-value to "tmp/backup-$(date -Idate)/$av_kube_cluster")"
     local res; for res in ${kube_resource//,/ }; do
         log-info kube.backup "backing up $res to $manifest_dir"
-        run-kubectl get $res "${@}" -o yaml| split-yaml-items-into-files
+        run-kubectl get $res "${@}" -o yaml| split-yaml-items-into-files $manifest_dir
     done
     for f in "${manifest_dir}"/*.yaml; do
         log-info kube.backup "cleaning up $f"

@@ -14,6 +14,7 @@ command::yaml-split-manifests() {
 }
 
 split-yaml-docs-into-files() {
+    local manifest_dir=$1
     # Cleans the stdin yaml to a normalized format
     # - pretty print with normalized indents
     # - sort all the keys
@@ -33,5 +34,6 @@ split-yaml-docs-into-files() {
 # TODO: This is slightly different form render split-yaml-docs-into-files
 # because it is a yaml list, not separate yaml documents
 split-yaml-items-into-files() {
+    local manifest_dir=$1
     yq  '.items.[]' -s \"$manifest_dir/\"'+ (.kind | downcase) + "_" + .metadata.name + ".yaml"'
 }
