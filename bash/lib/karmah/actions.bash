@@ -110,8 +110,8 @@ run-action() {
         split-action-vdef-into-vars $vdef
         local $av_name 
         set-action-var-value $vdef
-        # clear the source vars for debugging
-        local ${pkg//-/_}_$name ${action//-/_}_$name
+        # clear the source vars for debugging, does not work with sub-actions
+        # local ${pkg//-/_}_$name ${action//-/_}_$name
     done
     local method=$(find-klass-method $karmah_klass action::$action)
     if [[ -z $method ]]; then
