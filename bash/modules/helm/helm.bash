@@ -6,9 +6,7 @@ helm::init-module() {
     prepare-action-var helm:json_path      @n,path,p   "the path to show from helm values "
     prepare-action-var helm:value_files    @n,   "a list of the helm values files"
     prepare-action-var helm:chart          @n,   "the helm chart to use"
-    prepare-action-var helm:chart_repo     @n,   "the repository of the helmchart"
     prepare-action-var helm:chart_version  @n,   "the version of the helm chart"
-    prepare-action-var helm:chart_location @n,   "where the helm chart is stored, can be local, pulled, ..."
     prepare-action-var helm:atomic_wait    @n,   "deprecated"
     prepare-action-var helm:release        @n,   "the helm release name"
     prepare-action-var helm:wait_timeout   @n,   "the timeout waiting for a helm upgrade or install"
@@ -16,26 +14,24 @@ helm::init-module() {
 
 
 
-    local use_action_vars=++kube:cluster,++kube:namespace,++helm:chart,++helm:release
+    local use_action_vars=++kube:cluster,++kube:namespace,++helm:chart,++helm:release,helm:value_files
+    declare-action hr helm-render         "run helm template"
     declare-action hd helm-diff           "run diff for target vs helm deployed manifests"
     declare-action HU helm-upgrade        "run helm upgrade --install for target"
     help_level=expert
-    declare-action hpv helm-print-value  "print the value of a path in  helm values" \
-        set-vars:json_path
+    declare-action hpv helm-print-value  "print the value of a path in  helm values" 
     declare-action "" helm-plugin-diff    "run helm diff plugin for target"
     declare-action HI helm-install        "deprecated: run helm upgrade --install for target"
     declare-action "" helm-uninstall      "run helm uninstall for target"
     declare-action "" helm-pull           "pull a helm chart from a remote repo to helm/charts"
     declare-action "" helm-get-manifests  "download helm manifests from cluster"
     declare-action "" helm-import         "annotate the resources as if they are managed by helm"
-    declare-action hl  helm-ls             "list the helm releases in a namespace"
+    declare-action hl  helm-ls             "list the helm releases in a namespace" # TODO does not need release
     declare-action hh  helm-history        "show the history of the helm release"
     declare-action hgv helm-get-values     "show the values used in current release"
     declare-action hcv helm-chart-version-message "add the version of the (local) chart to the git-message"
-    #add-value-option H force-helm-chart  chrt  "force to use a specific helm chart"
-    add-flag-option "" force-pull "force pulling a helm chart if already exists" # TODO:
-
-    add-flag-option "" bg "run helm-update in the background"
+    # add-flag-option "" force-pull "force pulling a helm chart if already exists" # TODO:
+    # add-flag-option "" bg "run helm-update in the background"
 }
 
 add-optional-helm-values-file() {
@@ -64,6 +60,9 @@ run-helm-simple() {
     run-verbose-cmd helm $subcmd $opts $args
 }
 
+action::helm-render() { 
+    render-helm; 
+}
 run-helm() {
     local subcmd=$1 args=${@:2}
     local opts="$(helm-cluster-options)"
