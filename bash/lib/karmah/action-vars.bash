@@ -10,6 +10,11 @@ action-var::declare-vars() {
 # adding vardefs to actions
 calc-action-vref-from-vdef() { local vdef=${1//=*/}; echo ${vdef//+/};  }
 
+
+# add-karmah-var short var arg summ
+add-karmah-var() { :; } # TODO only needed for migration
+
+
 add-action-var() {
     local act=$1 vdef="$2" options="${3:-}" summary="${4:-}" 
     local vref=$(calc-action-vref-from-vdef $vdef)
