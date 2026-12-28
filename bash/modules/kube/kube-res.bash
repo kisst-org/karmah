@@ -1,8 +1,9 @@
 kube-res::init-module() {
     init-parent-module kube
     add-module-summary "actions for generic resources"
-    local use_action_vars=++kube:cluster,++kube:namespace,kube:resource
+    local skip_av_checks=${karmah_skip_av_checks:-true} # speedup, unless explicitely set
 
+    local use_action_vars=++kube:cluster,++kube:namespace,kube:resource
     declare-action KED  kube-edit          "edit a resource"
     declare-action kg   kube-get           "get a resource"
     declare-action kgy  kube-get-yaml      "get a resource in yaml output"

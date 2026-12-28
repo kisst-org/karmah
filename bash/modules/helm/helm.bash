@@ -2,6 +2,7 @@
 helm::init-module() {
     require-modules kube  # for prepared vars
     add-module-summary "actions to work with helm"
+    local skip_av_checks=${karmah_skip_av_checks:-true} # speedup, unless explicitely set
 
     prepare-action-var helm:json_path      @n,path,p   "the path to show from helm values "
     prepare-action-var helm:value_files    @n,   "a list of the helm values files"
@@ -18,7 +19,7 @@ helm::init-module() {
     declare-action hd helm-diff           "run diff for target vs helm deployed manifests"
     declare-action HU helm-upgrade        "run helm upgrade --install for target"
     help_level=expert
-    declare-action hpv helm-print-value  "print the value of a path in  helm values" 
+    declare-action hpv helm-print-value  "print the value of a path in  helm values"
     declare-action "" helm-plugin-diff    "run helm diff plugin for target"
     declare-action HI helm-install        "deprecated: run helm upgrade --install for target"
     declare-action "" helm-uninstall      "run helm uninstall for target"
@@ -57,7 +58,7 @@ run-helm-simple() {
     run-verbose-cmd helm $subcmd $opts $args
 }
 
-action::helm-render() { 
+action::helm-render() {
     local to_dir="${av_manifest_dir:-tmp/manifests}/${target_name}"
     log-info render "render with helm template to ${to_dir}"
     run-verbose-cmd rm -rf ${to_dir}

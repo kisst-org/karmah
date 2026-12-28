@@ -1,6 +1,7 @@
 kube-work::init-module() {
     init-parent-module kube
     add-module-summary "actions to manage workloads, e.g. pods or deployments"
+    local skip_av_checks=${karmah_skip_av_checks:-true} # speedup, unless explicitely set
 
     local use_action_vars=++kube:cluster,++kube:namespace,kube:resource
     declare-action KS   kube-scale        "scale resource(s) without changing source or deployment files"
