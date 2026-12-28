@@ -2,6 +2,10 @@ karmah_klass=base
 kube_cluster=tst-cluster
 kube_namespace=tst-ns
 kube_scale_replicas=42
-helm_chart=tst-chart
-helm_release=tst-releas
+helm_chart=./tst-chart
+helm_release=tst-release
+helm_value_files=""
+target_name=tst
 renderer=helm
+# does not work with helm-diff
+#   helm_get_manifests_basedir=tmp/weird/path

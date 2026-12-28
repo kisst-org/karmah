@@ -4,6 +4,8 @@ kube::init-module() {
     prepare-action-var kube:cluster    @n,cl     "the kubernetes cluster to be used"
     prepare-action-var kube:namespace  @n,ns     "the kubernetes namespace to be used"
     prepare-action-var kube:resource   @n,res,r  "the kubernetes resource to be used"
+    prepare-action-var manifest:basedir  @n,to  "base directory where manifests are rendered"
+    prepare-action-var manifest:subdir   @n     "path after base directory where manifests are rendered"
 
     local use_action_vars=++kube:cluster,++kube:namespace,kube:resource
     declare-action k   kubectl            "generic kubectl in the right cluster and namespace of all targets"
@@ -11,6 +13,9 @@ kube::init-module() {
 
     add-flag-option A all-namespaces  "search all namespaces"
 }
+
+calc-kube-manifest-dir() { echo "$1/${av_manifest_subdir:-$av_kube_cluster/$av_kube_namespace}"; }
+
 
 kubectl-options() { base::kube-cluster-kubectl-options $av_kube_cluster; }
 base::kube-cluster-kubectl-options() {

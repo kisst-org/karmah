@@ -2,8 +2,8 @@
 render::init-module() {
     add-module-summary "actions to render manifests"
     prepare-action-var renderer     = "tool used to render (e.g. helm, kustomize or ytt)"
-    prepare-action-var manifest_dir = "directory where manifests are rendered"
-    # TODO: redesign manifest_dir that is input to many actions, and --to
+    prepare-action-var manifest:basedir  @n,to  "base directory where manifests are rendered"
+    prepare-action-var manifest:subdir   @n     "path after base directory where manifests are rendered"
 
     declare-action r render "render manifests to --to <path> (default tmp/manifests)"
 

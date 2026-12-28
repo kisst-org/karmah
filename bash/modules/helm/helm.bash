@@ -6,7 +6,6 @@ helm::init-module() {
 
     prepare-action-var helm:json_path      @n,path,p   "the path to show from helm values "
     prepare-action-var helm:value_files    @n,   "a list of the helm values files"
-    prepare-action-var helm:manifest_dir   @n,to "the directory where manifests will be rendered to"
     prepare-action-var helm:chart          @n,   "the helm chart to use"
     prepare-action-var helm:chart_version  @n,   "the version of the helm chart"
     prepare-action-var helm:atomic_wait    @n,   "deprecated"
@@ -14,25 +13,32 @@ helm::init-module() {
     prepare-action-var helm:wait_timeout   @n,   "the timeout waiting for a helm upgrade or install"
     prepare-action-var helm:post_renderer  @n,   "a helm post renderer to be run"
 
-    local use_action_vars=++kube:cluster,++kube:namespace,++helm:chart,++helm:release,helm:value_files,helm:manifest_dir
+    local use_action_vars=++kube:cluster,++kube:namespace,++helm:chart,++helm:release,helm:value_files
     declare-action hr helm-render         "run helm template"
     declare-action hd helm-diff           "run diff for target vs helm deployed manifests"
     declare-action HU helm-upgrade        "run helm upgrade --install for target"
     help_level=expert
     declare-action hpv helm-print-value  "print the value of a path in  helm values"
-    declare-action "" helm-plugin-diff    "run helm diff plugin for target"
     declare-action HI helm-install        "deprecated: run helm upgrade --install for target"
     declare-action "" helm-uninstall      "run helm uninstall for target"
     declare-action "" helm-pull           "pull a helm chart from a remote repo to helm/charts"
+    local use_action_vars=++kube:cluster,++kube:namespace,++helm:chart,++helm:release
     declare-action "" helm-get-manifests  "download helm manifests from cluster"
     declare-action "" helm-import         "annotate the resources as if they are managed by helm"
-    declare-action hl  helm-ls             "list the helm releases in a namespace" # TODO does not need release
-    declare-action hh  helm-history        "show the history of the helm release"
     declare-action hgv helm-get-values     "show the values used in current release"
     declare-action hcv helm-chart-version-message "add the version of the (local) chart to the git-message"
     # add-flag-option "" force-pull "force pulling a helm chart if already exists" # TODO:
     # add-flag-option "" bg "run helm-update in the background"
+    local use_action_vars=++kube:cluster,++kube:namespace
+    declare-action hl  helm-ls             "list the helm releases in a namespace"
+
+    use-action-vars helm-render        manifest:basedir,manifest:subdir
+    use-action-vars helm-get-manifests manifest:basedir,manifest:subdir
 }
+
+calc-helm-get-manifests-dir()  { calc-kube-manifest-dir "${av_manifest_basedir:-tmp/helm-get}"; }
+calc-helm-render-dir()         { calc-kube-manifest-dir "${av_manifest_basedir:-tmp/helm-render}"; }
+
 
 add-optional-helm-values-file() {
     local f=$1
@@ -59,7 +65,7 @@ run-helm-simple() {
 }
 
 action::helm-render() {
-    local to_dir="${av_manifest_dir:-tmp/manifests}/${target_name}"
+    local to_dir="$(calc-helm-render-dir)"
     log-info render "render with helm template to ${to_dir}"
     run-verbose-cmd rm -rf ${to_dir}
     run-verbose-cmd mkdir -p ${to_dir}
@@ -111,13 +117,6 @@ action::helm-pull() {
     run-verbose-cmd tar xfz $tarfile --dir $dir --strip-components 1
 }
 
-
-action::helm-plugin-diff() {
-    run-pre-actions render
-    log-info helm "helm-plugin-diff for $target_name"
-    run-helm diff upgrade
-}
-
 action::helm-upgrade() {
     # always is needed, if previously rendered, diffed to other manifest_dir
     run-pre-actions update,always:render,always:helm-diff,always:ask
@@ -151,11 +150,12 @@ action::helm-uninstall() {
 }
 
 action::helm-get-manifests() {
+    local to_dir="$(calc-helm-get-manifests-dir)"
     local release=${av_helm_release:=$(basename $target_name)}
-    log-info helm "helm-get-manifests from helm release ${av_helm_release} in namespace $av_kube_namespace to ${manifest_dir}"
-    run-verbose-cmd rm -rf ${manifest_dir}
-    run-verbose-cmd mkdir -p ${manifest_dir}
-    run-verbose-cmd helm get manifest $av_helm_release $(helm-cluster-options) \| split-yaml-docs-into-files $manifest_dir
+    log-info helm "helm-get-manifests from helm release ${av_helm_release} in namespace $av_kube_namespace to ${to_dir}"
+    run-verbose-cmd rm -rf ${to_dir}
+    run-verbose-cmd mkdir -p ${to_dir}
+    run-verbose-cmd helm get manifest $av_helm_release $(helm-cluster-options) \| split-yaml-docs-into-files $to_dir
 }
 
 action::helm-ls()       { run-helm-simple ls; }
@@ -173,11 +173,14 @@ action::helm-diff() {
         return 0;
     fi
 
-    local render_dir="${av_manifest_dir:-tmp/manifests}/${target_name}"
-    local get_dir=${with_dir:-tmp/get}/${target_name}
-    log-info helm "helm-diff ${get_dir} with rendered ${render_dir}"
-    local manifest_dir=$get_dir
     run-pre-actions helm-get-manifests
+    # TODO: the steps below do not work when there is an action override, e.g. helm_get_manifests_basedir=tmp/weird/path
+    # because this override only works in the subaction, not in the helm-diff action
+    # maybe something like
+    #   helm_diff_get_manifests_basedir=tmp/weird/path
+    local render_dir="$(calc-helm-render-dir)"
+    local get_dir="$(calc-helm-get-manifests-dir)"
+    log-info helm "diff ${get_dir} with rendered ${render_dir}"
     # The sed script is to make missing or added manifests stand out more clearly
     run-verbose-cmd diff -r $get_dir $render_dir | sed 's/^Only in /<> ONLY IN /' || true
 }
