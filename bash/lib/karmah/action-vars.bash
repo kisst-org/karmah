@@ -5,6 +5,7 @@ action-var::declare-vars() {
     # key: ref
     declare -gA action_vref_summary=()
     declare -gA action_vref_options=()
+    declare -g skip_av_checks=${karmah_skip_av_checks:-false}
 }
 
 # adding vardefs to actions
@@ -37,7 +38,7 @@ use-action-vars() {
     if [[ -z $act || $act == - ]]; then
         act=$last_added_action
     fi
-    if ${fast:-false}; then
+    if ${skip_av_checks}; then
         # skip all the validation
         ilog-debug "fast-track $act: uses $vdefs"
         action_vdefs[$act]+=" ${vdefs//,/ }"
@@ -53,7 +54,7 @@ use-action-vars() {
 store-action-vref-summary() {
     local vref="$1" summary="${2:-}"
     if ! $(check-func-arg-is-not-empty summary "for $vref"); then return; fi
-    if [[ -v action_vref_summary[$vref] ]]; then
+    if [[ ! $skip_av_checks && -v action_vref_summary[$vref] ]]; then
         if [[ "${action_vref_summary[$vref]:-}" == "$summary" ]]; then
             ilog-warn "storing $vref summary twice to \"$summary\""
         else
@@ -69,7 +70,7 @@ store-action-vref-options() {
     if ! $(check-func-arg-is-not-empty options "for $vref"); then return; fi
     local name=${vref/*:/}
     options=${options//@n/$name}
-    if [[ -v action_vref_options[$vref] ]]; then
+    if [[ ! $skip_av_checks && -v action_vref_options[$vref] ]]; then
         if [[ "${action_vref_options[$vref]:-}" == "$options" ]]; then
             ilog-warn "storing $vref options twice to $options"
         else
