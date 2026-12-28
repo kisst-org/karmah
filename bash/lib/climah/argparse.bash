@@ -87,7 +87,7 @@ argparse-add-short() {
     local short=$1 long=$2
     if [[ -z $short ]]; then return 0; fi
     if [[ $long == ${argparse_short_map[$short]:-} ]]; then
-        $skip_verbose || log-verbose argparse "WARN redefining short $short ==> $long"
+        $skip_verbose || log-warn argparse "redefining short $short ==> $long"
     elif [[ ! -z ${argparse_short_map[$short]:-} ]]; then
         log-warn argparse "short $short ==> $long already defined to ${argparse_short_map[$short]}"
     #elif [[ ! -z ${argparse_short_lookup[$long]:-} ]]; then
