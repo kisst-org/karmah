@@ -28,18 +28,18 @@ parse-action-param() {
     local param_name=${action_param_name[$action]}
     if ${action_param_optional[$action]:-false}; then
         if [[ -v param_value ]]; then
-            log-debug actions.param "setting optional param $param_name for action $action_id to \"$param_value\""
+            $skip_debug || log-debug actions.param "setting optional param $param_name for action $action_id to \"$param_value\""
             action_param_value[$action_id]="$param_value"  # TODO: this is not really an option
         fi
     else
         if [[  -v param_value ]]; then
-            log-debug actions.param "setting mandatory param $param_name for action $action_id to \"$param_value\""
+            $skip_debug || log-debug actions.param "setting mandatory param $param_name for action $action_id to \"$param_value\""
         else
             if [[ $# -lt 2 ]]; then
                 log-error action "expected a parameter ${action_param_name[$action]} for action $action"
                 action_param_value[$action_id]="$param_value" # TODO: this is not really an option
             else
-                log-debug actions.param "setting mandatory param $param_name for action $action_id to arg \"$param_value\""
+                $skip_debug || log-debug actions.param "setting mandatory param $param_name for action $action_id to arg \"$param_value\""
                 argparse_parse_count=2
                 action_param_value[$action_id]="$2" # TODO: this is not really an option
             fi
@@ -54,6 +54,6 @@ set-value-from-action-param() {
     if [[ ${action_param_name[$action]} != $param_name ]]; then return; fi
     if [[ -v action_param_value[$action_id] ]]; then
         value="${action_param_value[$action_id]}"
-        log-debug actions.param "found action param $action_id:$param_name with value \"$value\""
+        $skip_debug || log-debug actions.param "found action param $action_id:$param_name with value \"$value\""
     fi
 }

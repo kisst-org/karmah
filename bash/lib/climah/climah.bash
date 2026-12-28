@@ -30,13 +30,13 @@ climah-run() {
 load-lib-config() {
     local file=${CLIMAH_LIB_CONFIG:-lib/.config}
     if [[ -f $file ]]; then
-        log-debug climah "loading lib config file $file"
+        $skip_debug || log-debug climah "loading lib config file $file"
         source $file
     elif [[ ! -z ${CLIMAH_LIB_CONFIG:-} ]]; then
         log-error climah "lib config file CLIMAH_LIB_CONFIG=$file not found, exiting"
         exit 1
     else
-        log-debug climah "default lib config file $file does not exist"
+        $skip_debug || log-debug climah "default lib config file $file does not exist"
     fi
 }
 
@@ -44,7 +44,7 @@ load-libraries() {
     load-lib-config
     local dir; for dir in ${lib_dirs:-}; do
         local file; for file in ${dir}/*.bash; do
-            log-debug lib "loading library $file"
+            $skip_debug || log-debug lib "loading library $file"
             source $file
         done
     done

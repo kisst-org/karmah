@@ -7,7 +7,7 @@ help-topics::init-module() {
 add-help-topic() {
     # TODO: func is not needed anymore
     local short=$1 name=$2 summary=${3:-no summary}
-    log-trace help "adding help-topic: ${@}"
+    $skip_trace || log-trace help "adding help-topic: ${@}"
     if [[ ! -z $short ]]; then argparse-add-short $short $name; fi
     add-help-item "$short" $name topic:$name "" "$summary"
 }

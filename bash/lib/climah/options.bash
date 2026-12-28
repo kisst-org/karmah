@@ -25,10 +25,10 @@ get-option-value() {
     local prefix=""
     local opt; for opt in $opt_name ${option_fallback[$opt_name]:-}; do
         local val="${option_value[$opt]:-}"
-        # log-trace option "checking option $opt"
+        # $skip_trace || log-trace option "checking option $opt"
         if [[ ! -z $val ]]; then
             echo "$val"
-            log-trace option "found option $opt $prefix with value \"$val\""
+            $skip_trace || log-trace option "found option $opt $prefix with value \"$val\""
             return
         fi
         prefix="as fallback for $opt_name"
@@ -38,7 +38,7 @@ get-option-value() {
 
 set-option-value() {
     local name=$1 value="$2"
-    log-verbose option "setting option $name to \"$value\""
+    $skip_verbose || log-verbose option "setting option $name to \"$value\""
     option_value[$name]="$value"
 }
 

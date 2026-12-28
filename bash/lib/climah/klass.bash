@@ -14,7 +14,7 @@ declare-parent-klass() {
 init-parent-klass() {
   local parent=$1
   declare-parent-klass $parent
-  log-trace klass "init klass $parent"
+  $skip_trace || log-trace klass "init klass $parent"
   if $(function-exists $parent::init-klass); then
       current_klass=$parent $parent::init-klass
   fi
@@ -29,7 +29,7 @@ kall-klass-method() {
     log-error klass "could not call method $klass::$method $*"
     exit 1
   fi
-  log-debug klass "kalling klass method $func $*"
+  $skip_debug || log-debug klass "kalling klass method $func $*"
   $func "$@"
 }
 # call-parent-klass-method
@@ -40,11 +40,11 @@ find-klass-method() {
   local kl=$klass
   while [[ ! -z $kl ]]; do
     if $(function-exists $kl::$method); then
-      log-trace klass "found klass method $kl::$method"
+      $skip_trace || log-trace klass "found klass method $kl::$method"
       echo $kl::$method
       return
     fi
-    log-trace klass "no klass method $kl::$method"
+    $skip_trace || log-trace klass "no klass method $kl::$method"
     if [[ $kl == base ]]; then
       kl=""
     else

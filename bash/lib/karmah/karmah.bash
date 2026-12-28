@@ -38,11 +38,11 @@ run-karmah-actions() {
     # declare -A action_already_run=() # 2>&1 >/dev/null  # TODO: why is this printed?????
     action_already_run=()
     if [[ -e $target_path ]]; then
-        log-trace karmah.var "clearing karmah-vars $karmah_var_list $local_vars"
+        $skip_trace || log-trace karmah.var "clearing karmah-vars $karmah_var_list $local_vars"
         local $karmah_var_list $local_vars # TODO remove local vars
         load-main-karmah-file
         local current_klass=${karmah_klass}
-        log-verbose karmah "calling ${karmah_klass}::init-karmah"
+        $skip_verbose || log-verbose karmah "calling ${karmah_klass}::init-karmah"
         ${karmah_klass}::init-karmah
         local func=$(get-option-value skip-if)
         if [[ ! -z $func ]]; then
@@ -66,7 +66,7 @@ run-karmah-actions() {
 
 init-parent-karmah() {
     local parent=$1
-    log-verbose karmah "init karmah of parent klass ${parent}"
+    $skip_verbose || log-verbose karmah "init karmah of parent klass ${parent}"
     if $(function-exists $parent::init-klass); then
         current_klass=$parent $parent::init-klass
     else
@@ -75,7 +75,7 @@ init-parent-karmah() {
     fi
 }
 
-base::init-karmah() { log-verbose karmah "using base karmah_klass initializer"; }
+base::init-karmah() { $skip_verbose || log-verbose karmah "using base karmah_klass initializer"; }
 
 load-main-karmah-file() {
     if [[ -f $target_path ]]; then
@@ -108,17 +108,17 @@ load-karmah-file() {
 
     karmah_dir=$(dirname $karmah_file)
     use-paths ${karmah_dir}
-    log-verbose karmah "loading $karmah_file"
+    $skip_verbose || log-verbose karmah "loading $karmah_file"
     source ${karmah_file}
 }
 
 load-optional-karmah-file() {
     local karmah_file=$1
     if [[ -f $karmah_file ]]; then
-        log-verbose karmah "loading karmah-file $karmah_file"
+        $skip_verbose || log-verbose karmah "loading karmah-file $karmah_file"
         source $karmah_file
         use-paths $karmah_file
     else
-        log-verbose karmah "skipping non-existing karmah-file $karmah_file"
+        $skip_verbose || log-verbose karmah "skipping non-existing karmah-file $karmah_file"
     fi
 }

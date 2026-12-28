@@ -25,7 +25,7 @@ option::help() { command_to_run=help;  }
 command::help() {
     local found=false
     local unknown_topics=""
-    log-verbose help "showing help about ${help_items_to_show# }"
+    $skip_verbose || log-verbose help "showing help about ${help_items_to_show# }"
     for arg in $help_items_to_show ; do
         for key in ${help_item_map[$arg]:-$arg}; do
             if [[ $key == help::* ]]; then continue; fi

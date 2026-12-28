@@ -28,7 +28,7 @@ declare-action-options-for-parser() {
 
 parse-if-action-option() {
     local arg="$1"
-    log-debug actions.opt "parsing if-action-option $arg"
+    $skip_debug || log-debug actions.opt "parsing if-action-option $arg"
     local optdef=${arg/=*/}
     case $arg in
         --*) optdef=${optdef#--};;
@@ -63,7 +63,7 @@ parse-if-action-option() {
         value="$2"
         argparse_parse_count=2
     fi
-    log-verbose actions.opt "setting action-option $optdef to \"$value\""
+    $skip_verbose || log-verbose actions.opt "setting action-option $optdef to \"$value\""
     action_option_value[$optdef]="$value"
 }
 
@@ -100,7 +100,7 @@ set-value-from-action-option() {
             : ${full_option_name:=$opt}
             if [[ -v action_option_value[$key] ]]; then
                 value="${action_option_value[$key]}"
-                log-debug actions.opt "found option value for $action_id:$full_option_name, $key=$value"
+                $skip_debug || log-debug actions.opt "found option value for $action_id:$full_option_name, $key=$value"
                 return
             fi
         done

@@ -28,7 +28,7 @@ parse-pre-init-debug() {
     for arg in "$@"; do
         parse-if-debug-option $arg
     done
-    log-debug logger "root log-level ${logger_config[level]:-unknown}"
+    $skip_debug || log-debug logger "root log-level ${logger_config[level]:-unknown}"
     unset debug_init_phase
 }
 
@@ -43,8 +43,8 @@ _set-init-debug-level() {
 
 parse-if-debug-option() {
     case $1 in
-        --debug-init-verbose) _set-init-debug-level verbose;;
-        --debug-init-debug)   _set-init-debug-level debug;;
-        --debug-init-trace)   _set-init-debug-level trace;;
+        --debug-init-verbose) _set-init-debug-level verbose; skip_verbose=false;;
+        --debug-init-debug)   _set-init-debug-level debug; skip_debug=false;;
+        --debug-init-trace)   _set-init-debug-level trace; skip_trace=false;;
     esac
 }

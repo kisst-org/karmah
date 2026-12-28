@@ -32,12 +32,12 @@ init-module() {
     module_package[$module]=$package
 
     if ! ${module_enabled[$module]:-$module_default_enabled}; then
-        log-debug modules "skipping module $module because it is disabled"
+        $skip_debug || log-debug modules "skipping module $module because it is disabled"
     elif ! ${module_loaded[$module]:-false}; then
         module_loaded[$module]=true
         all_modules+=" $module"
         help_level=${module_help_level[$module]:-${default_module_help_level:-basic}}
-        log-debug modules "running $module::init-module"
+        $skip_debug || log-debug modules "running $module::init-module"
         if ${module_timing:-false}; then 
             TIMEFORMAT="real timing of $module init-module %3R"
             time ${module}::init-module
@@ -120,7 +120,7 @@ declare-all-module-vars() {
     # first declare any variables that might be used in other modules
     local var_modules=$(set | grep -E '^[A-Za-z-]*::declare-vars'| sed -e 's/::declare-vars.*//')
     var_modules="$(echo $var_modules)"  # change newlines into spaces
-    log-trace modules "found ::init-vars for: $var_modules"
+    $skip_trace || log-trace modules "found ::init-vars for: $var_modules"
     local mod; for mod in $var_modules; do
         # TODO: if ${module_enabled[$mod]:-$module_default_enabled}; then
         # load all vars, even disabled modules, because required modules are not known yet
@@ -132,7 +132,7 @@ init-all-modules() {
     # Then load modules, that may need variable from other modules
     local modules=$(set | grep -E '^[A-Za-z-]*::init-module ()'| sed -e 's/::init-module.*//')
     modules="$(echo $modules)"  # change newlines into spaces
-    log-trace modules "found modules: $modules"
+    $skip_trace || log-trace modules "found modules: $modules"
     local mod; for mod in "$@" $modules; do
         if ${module_enabled[$mod]:-$module_default_enabled}; then
             init-module $mod

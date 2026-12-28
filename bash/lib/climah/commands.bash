@@ -25,13 +25,13 @@ parse-if-command() {
     if [[ $count == @ ]]; then
         argparse_parse_count=${#}
         shift
-        log-verbose command "adding command $name all params \($*\)"
+        $skip_verbose || log-verbose command "adding command $name all params \($*\)"
         command_param_values=("$@")
         return
     fi
     for ((i=1;i<=count;i++)); do
         shift
-        log-verbose command "adding command $name param \"$1\" "
+        $skip_verbose || log-verbose command "adding command $name param \"$1\" "
         command_param_values+=("$1")
     done
     argparse_parse_count=$(( 1+count ))

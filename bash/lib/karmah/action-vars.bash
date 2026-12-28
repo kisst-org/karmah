@@ -16,7 +16,7 @@ add-karmah-var() { :; } # TODO only needed for migration
 
 
 add-action-var() {
-    local act=$1 vdef="$2" options="${3:-}" summary="${4:-}" 
+    local act=$1 vdef="$2" options="${3:-}" summary="${4:-}"
     local vref=$(calc-action-vref-from-vdef $vdef)
     if [[ -z $act || $act == - ]]; then
         act=$last_added_action
@@ -27,7 +27,7 @@ add-action-var() {
     action_vdefs[$act]+=" $vdef"
 }
 prepare-action-var() {
-    local vdef="$1" options="${2:-}" summary="${3:-}" 
+    local vdef="$1" options="${2:-}" summary="${3:-}"
     local vref=$(calc-action-vref-from-vdef $vdef)
     store-action-vref-options $vref "$options"
     store-action-vref-summary $vref "$summary"
@@ -51,21 +51,21 @@ use-action-vars() {
 }
 
 store-action-vref-summary() {
-    local vref="$1" summary="${2:-}" 
+    local vref="$1" summary="${2:-}"
     if ! $(check-func-arg-is-not-empty summary "for $vref"); then return; fi
     if [[ -v action_vref_summary[$vref] ]]; then
-        if [[ "${action_vref_summary[$vref]:-}" == "$summary" ]]; then            
+        if [[ "${action_vref_summary[$vref]:-}" == "$summary" ]]; then
             ilog-warn "storing $vref summary twice to \"$summary\""
         else
-            ilog-error "not overriding $vref summary with \"$summary\""       
+            ilog-error "not overriding $vref summary with \"$summary\""
         fi
     else
-        log-debug action.var "preparing vref \"$1\" summary: \"${2:-}\""
+        $skip_debug || log-debug action.var "preparing vref \"$1\" summary: \"${2:-}\""
         action_vref_summary[$vref]="$summary"
     fi
 }
 store-action-vref-options() {
-    local vref="$1" options="${2:-}" 
+    local vref="$1" options="${2:-}"
     if ! $(check-func-arg-is-not-empty options "for $vref"); then return; fi
     local name=${vref/*:/}
     options=${options//@n/$name}
@@ -73,7 +73,7 @@ store-action-vref-options() {
         if [[ "${action_vref_options[$vref]:-}" == "$options" ]]; then
             ilog-warn "storing $vref options twice to $options"
         else
-            ilog-error "not overriding $vref options with $options"        
+            ilog-error "not overriding $vref options with $options"
         fi
     else
         action_vref_options[$vref]="${options#%}"
@@ -84,7 +84,7 @@ store-action-vref-options() {
 check-and-store-action-vref-summary() {
     local vref=$1 summary="${2:-}"
     if [[ -z $summary ]]; then
-        if [[ ! -v action_vref_summary[$vref] ]]; then 
+        if [[ ! -v action_vref_summary[$vref] ]]; then
             log-warn actions.var "unknown summary for $vref"
         fi
     else
@@ -95,7 +95,7 @@ check-and-store-action-vref-summary() {
 check-and-store-action-vref-options() {
     local vref=$1 options="${2:-}"
     if [[ -z $options ]]; then
-        if [[ ! -v action_vref_options[$vref] ]]; then 
+        if [[ ! -v action_vref_options[$vref] ]]; then
             log-warn actions.var "unknown options for $vref"
         fi
     else
@@ -108,7 +108,7 @@ check-and-store-action-vref-options() {
 
 split-action-vdef-into-vars() {
     local vdef="$1"
-    pkg=${vdef/:*/} name=${vdef/*:/} 
+    pkg=${vdef/:*/} name=${vdef/*:/}
     case $vdef in
         ++*:*) pkg=${pkg#++}; mandatory=++;;
         +*:*)  pkg=${pkg#+};  mandatory=+;;
@@ -130,13 +130,13 @@ set-action-var-value() {
         log-error actions.var "unknown vref $ref for action $action"
         return
     fi
-    log-debug actions.var "looking for action-var $vref"
+    $skip_debug || log-debug actions.var "looking for action-var $vref"
     local value is_flag=false
     set-value-from-action-param  $action_id  $name
     set-value-from-action-option $action_id  $vref
     set-value-from-possible-vars $action_id  ${pkg} ${name}
     if [[ -v value ]]; then
-        log-verbose action.var "setting action-var $av_name to \"$value\""
+        $skip_verbose || log-verbose action.var "setting action-var $av_name to \"$value\""
         read $av_name <<<"$value"
     else
         if ${mandatory:-false}; then
@@ -146,10 +146,10 @@ set-action-var-value() {
             if [[ -v default_value ]]; then
                 value="${default_value}"
             elif ${is_flag}; then
-                log-verbose actions.opt "setting flag action-var $av_name to \"false\""
+                $skip_verbose || log-verbose actions.opt "setting flag action-var $av_name to \"false\""
                 value=false
             else
-                log-verbose actions.var "no value provided for action $action_id var $vref"
+                $skip_verbose || log-verbose actions.var "no value provided for action $action_id var $vref"
             fi
         fi
     fi
@@ -166,7 +166,7 @@ set-value-from-possible-vars() {
     local vn; for vn in $varnames; do
         if [[ -v $vn ]]; then
             value="${!vn}"
-            log-debug actions.var "found action-var $vn=$value"
+            $skip_debug || log-debug actions.var "found action-var $vn=$value"
             return
         fi
     done

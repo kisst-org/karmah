@@ -11,6 +11,10 @@ init-loggers() {
       [trace]=60
     )
     declare -ga log_level_lookup=()
+    declare -g skip_debug=true
+    declare -g skip_trace=true
+    declare -g skip_verbose=true
+
     local key; for key in ${!log_level_int_value[@]}; do
         local -i val=${log_level_int_value[$key]}
         log_level_lookup[$val]=$key
@@ -48,17 +52,17 @@ increase-log-level() {
     local -i value=${log_level_int_value[$old_level]}
     value=$(($value + $inc))
     local new_level=${log_level_lookup[$value]:-trace}
-    log-debug logger "increasing log-level from $old_level to $new_level"
+    $skip_debug || log-debug logger "increasing log-level from $old_level to $new_level"
     logger_config[level]=$new_level
 }
 
 parse-if-multi-verbose-option() {
     case $1 in
-        -vv)  increase-log-level 20;     argparse_parse_count=1;;
-        -vvv) increase-log-level 30; argparse_parse_count=1;;
+        -vv)  increase-log-level 20; argparse_parse_count=1; skip_debug=false;; # skip_debug is left true!
+        -vvv) increase-log-level 30; argparse_parse_count=1; skip_trace=false;; # skip_debug and trace are left true!
     esac
 }
-option::verbose()   { increase-log-level 10;      argparse_parse_count=1; }
+option::verbose()   { increase-log-level 10;      argparse_parse_count=1; skip_verbose=false; }
 option::quiet()     { logger_config[level]=error; argparse_parse_count=1;}
 
 parse-if-log() {
@@ -78,7 +82,7 @@ parse-if-log() {
     else
         return 0
     fi
-    log-debug logger "setting log-config $cfg to $value"
+    $skip_debug || log-debug logger "setting log-config $cfg to $value"
     logger_config[$cfg]=$value
 }
 

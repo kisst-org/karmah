@@ -28,7 +28,7 @@ action::debug-print-action-var() { command::debug-print-var "$1"; }
 declare-action() {
     local short=$1 name=$2 summary="${3:-}"
     last_added_action=$name
-    log-debug actions "declaring action: ${*}"
+    $skip_debug || log-debug actions "declaring action: ${*}"
     if ! $(function-exists action::$name) ; then
         log-error actions "adding action $name without function action::$name in module $module"
         exit 1
@@ -63,7 +63,7 @@ strip-action-prefix() {
 parse-if-action() {
     local action=$(strip-action-prefix $1)
     local action_id=$action param_value
-    log-debug actions "parsing if-action $action"
+    $skip_debug || log-debug actions "parsing if-action $action"
     if [[ $action == *:* ]]; then
         param_value=${action/*:/}
         action=${action/:*/}
@@ -95,16 +95,16 @@ run-action() {
     action=${action/^*/}
     if ${action_already_run[$action]:-false}; then
         if [[ $1 == always:$action ]]; then
-            log-verbose actions "running $action again, because of always:prefix"
+            $skip_verbose || log-verbose actions "running $action again, because of always:prefix"
         else
-            log-verbose actions "skipping $action because it already has run"
+            $skip_verbose || log-verbose actions "skipping $action because it already has run"
             return
         fi
     fi
     action_already_run[$action]=true
 
     local module=${action_module[$action]:-} # This can be used in actions
-    log-verbose actions "running $action for ${target_name:-$target_path}"
+    $skip_verbose || log-verbose actions "running $action for ${target_name:-$target_path}"
     local vdef; for vdef in ${action_vdefs[$action]:-}; do
         local vref pkg name mandatory default_value av_name
         split-action-vdef-into-vars $vdef
@@ -117,7 +117,7 @@ run-action() {
     if [[ -z $method ]]; then
         action::$action
     else
-        log-debug actions "using klass method $method instead of normal action"
+        $skip_debug || log-debug actions "using klass method $method instead of normal action"
         $method
     fi
 }
@@ -134,7 +134,7 @@ run-actions() {
 }
 run-pre-actions() {
     if $(get-option-value skip-pre-actions false); then
-        log-verbose actions "skipping pre-actions $*"
+        $skip_verbose || log-verbose actions "skipping pre-actions $*"
     else
       run-actions "$@"
     fi

@@ -29,7 +29,7 @@ argparse-parse-funcs() {
     for func in ${argparse_parse_funcs[@]}; do
         $func "$@"
         if [[ $argparse_parse_count > 0 ]]; then
-            log-debug argparse "succesfully parsed $argparse_parse_count arguments with $func of $*"
+            $skip_debug || log-debug argparse "succesfully parsed $argparse_parse_count arguments with $func of $*"
             return
         fi
     done
@@ -40,14 +40,14 @@ argparse-parse-arguments() {
     while [[ $# > 0 ]]; do
         local alias="${argparse_aliases[$1]:-}"
         if [[ ! -z $alias ]]; then
-            log-debug argparse "replacing alias $1 with \"$alias\""
+            $skip_debug || log-debug argparse "replacing alias $1 with \"$alias\""
             shift
             set - $alias "$@"
         fi
         arg=${argparse_short_map[$1]:-$1}
         shift
         local argparse_parse_count=0 argparse_understood_arg=false
-        log-trace argparse "parsing $arg"
+        $skip_trace || log-trace argparse "parsing $arg"
         argparse-parse-funcs "$arg" "$@"
         if [[ "$argparse_parse_count" > 0 ]]; then
             argparse_parsed_args+=" $arg"
@@ -87,7 +87,7 @@ argparse-add-short() {
     local short=$1 long=$2
     if [[ -z $short ]]; then return 0; fi
     if [[ $long == ${argparse_short_map[$short]:-} ]]; then
-        log-verbose argparse "WARN redefining short $short ==> $long"
+        $skip_verbose || log-verbose argparse "WARN redefining short $short ==> $long"
     elif [[ ! -z ${argparse_short_map[$short]:-} ]]; then
         log-warn argparse "short $short ==> $long already defined to ${argparse_short_map[$short]}"
     #elif [[ ! -z ${argparse_short_lookup[$long]:-} ]]; then
