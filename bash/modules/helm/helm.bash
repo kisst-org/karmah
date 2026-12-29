@@ -94,8 +94,8 @@ run-helm() {
 
 action::helm-pull() {
     local force_pull=$(get-option-value force-pull false)
-    local dir=helm/charts/$chart_name-$chart_version
-    log-info helm "helm-pull for $chart_name $chart_version to $dir"
+    local dir=helm/charts/$chart_name-$av_helm_chart_version
+    log-info helm "helm-pull for $chart_name $av_helm_chart_version to $dir"
     if [[ -d $dir ]]; then
         if ${force_pull}; then
             log-verbose helm "$dir already exists, removing it"
@@ -201,11 +201,11 @@ action::helm-import() {
 helm-get-path-value() {
     local path=$1
     local f result=""
-    if [[ -f ${chart}/values.yaml ]]; then
+    if [[ -f ${av_helm_chart}/values.yaml ]]; then
         # TODO: this only works for local charts
-        local chart_values_file=${chart}/values.yaml
+        local chart_values_file=${av_helm_chart}/values.yaml
     fi
-    for f in ${chart_values_file:-} ${value_files}; do
+    for f in ${chart_values_file:-} ${av_helm_value_files}; do
         local val=$(yq $path $f)
         if [[ $val != null ]]; then result=$val; fi
     done
@@ -216,7 +216,7 @@ helm-update-value-path() {
     local path="$1" value="$2"
     local val_file # find last value file
     local f; for f in $helm_value_files; do
-        val_file=f
+        val_file=$f
     done
     log-verbose helm "updating $path to \"$value\""
     run-verbose-cmd yq -i $path=\"$value\"   $val_file
@@ -236,7 +236,7 @@ helm-cluster-options() {
 }
 
 action::helm-chart-version-message() {
-    local version=$(grep ^version: $chart/Chart.yaml)
-    log-verbose helm "adding to git-message \"$chart $version\""
-    git-add-message "$chart $version"
+    local version=$(grep ^version: $av_helm_chart/Chart.yaml)
+    log-verbose helm "adding to git-message \"$av_helm_chart $version\""
+    git-add-message "$av_helm_chart $version"
 }
