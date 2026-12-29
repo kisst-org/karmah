@@ -116,7 +116,7 @@ split-action-vdef-into-vars() {
         *:*=*) default_value="${name/*=/}"; name=${name/=*/};;
         *:*) : ;; # valid format
         *)
-            log-warn actions.var "action-var should be in format pkg:name, will ignore $ref"
+            log-warn actions.var "action-var should be in format pkg:name, will ignore $vdef"
             return;;
     esac
     vref=$pkg:$name
