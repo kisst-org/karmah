@@ -3,12 +3,12 @@ git::init-module() {
     add-module-summary "actions to work with git"
     help_level=expert
     declare-action gd git-diff     "shows the changes to source and rendered manifests with git"
-    declare-action ga git-add      "adds the changes to source and rendered manifests to git, for committing" \
-        set-vars:git_used_paths:=,git_changed_paths:=
+    declare-action ga git-add      "adds the changes to source and rendered manifests to git, for committing"
+        # set-vars:git_used_paths:=,git_changed_paths:=
     declare-action gc git-commit   "commits the changes to source and rendered manifests to git"
-      add-action-var - message msg,m  "set message to use with git commit"
-    declare-action gr git-restore  "restores the changed files (source and rendered manifests)" \
-        set-vars:git_changed_paths
+      add-action-var - git:message @n,msg,m  "set message to use with git commit"
+    declare-action gr git-restore  "restores the changed files (source and rendered manifests)"
+        # set-vars:git_changed_paths
     declare-action "" git-pull     "pull the latest version of the repo"
     add-flag-option  Q   git-quiet-diff           "do not show the output of diff"
     add-flag-option  U   git-add-used-paths       "add (and thus commit) any paths that might have been used, next to changed paths"
@@ -26,12 +26,12 @@ change-paths() {
 use-paths()    { git_used_paths+=" $*"; }
 
 git-add-message() {
-    if [[ -z ${git_commit_message:-} ]] then
-        git_commit_message="${1}"
+    if [[ -z ${tv_git_commit_message:-} ]] then
+        tv_git_commit_message="${1}"
     else
-        git_commit_message+=", ${1}"
+        tv_git_commit_message+=", ${1}"
     fi
-    log-debug git "commmit message is: $git_commit_message"
+    log-debug git "target-var commmit message is: $tv_git_commit_message"
 }
 
 run-git() { run-verbose-cmd git "$@"; }
@@ -103,15 +103,15 @@ action::git-commit() {
         log-info git "skipping git-commit because --tmp specified"
         return
     fi
-    : ${git_commit_message:=${action} of ${target_name}}
-    if [[ ! -z $message ]]; then
-        git-add-message "$message"
+    : ${tv_git_commit_message:=${action} of ${target_name}}
+    if [[ ! -z ${av_git_message:-} ]]; then
+        git-add-message "$av_git_message"
     fi
-    log-info git "git-commit with message \"$git_commit_message\""
+    log-info git "git-commit with message \"$tv_git_commit_message\""
     # TODO: simulate ???
     if git diff-index --quiet HEAD; then
         log-info git "Nothing added to commit"
     else
-        run-verbose-cmd git commit -m "${git_commit_message}"
+        run-verbose-cmd git commit -m "${tv_git_commit_message}"
     fi
 }
