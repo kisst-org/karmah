@@ -11,8 +11,8 @@ std-actions::init-module() {
     prepare-action-var  std:prompt   @n        "the text to be prompted"
 
     declare-action "" ask    "ask for confirmation \(unless --yes is specified\)"
-    use-action-vars  - std:yes,std:message
-    add-action-param - :message        "the text to be echoed as optional parameter"
+    use-action-vars  - std:yes,std:prompt
+    add-action-param - :prompt    "the text to be echoed as optional parameter"
 
     declare-action e echo "echo an arbitrary message"
     use-action-vars  - std:text
@@ -31,7 +31,7 @@ action::ask() {
         return 0
     fi
     local answer
-    read -p "${av_std_message:-'do you want to continue [y/N]? '} " answer
+    read -p "${av_std_prompt:-do you want to continue [y/N]? } " answer
     if [[ "${answer}" != y ]]; then
         log-info deploy 'Stopping karmah'
         exit 1
