@@ -13,7 +13,7 @@ helm::init-module() {
     prepare-action-var helm:wait_timeout   @n,   "the timeout waiting for a helm upgrade or install"
     prepare-action-var helm:post_renderer  @n,   "a helm post renderer to be run"
 
-    local use_action_vars=++kube:cluster,++kube:namespace,++helm:chart,++helm:release,helm:value_files
+    local use_action_vars=++kube:cluster,++kube:namespace,++helm:chart,++helm:release,helm:value_files,manifest:basedir,manifest:subdir
     declare-action hr helm-render         "run helm template"
     declare-action hd helm-diff           "run diff for target vs helm deployed manifests"
     declare-action HU helm-upgrade        "run helm upgrade --install for target"
@@ -34,6 +34,7 @@ helm::init-module() {
 
     use-action-vars helm-render        manifest:basedir,manifest:subdir
     use-action-vars helm-get-manifests manifest:basedir,manifest:subdir
+    add-action-param helm-render       :basedir "the basedir to render to"
 }
 
 calc-helm-get-manifests-dir()  { calc-kube-manifest-dir "${av_manifest_basedir:-tmp/helm-get}"; }
@@ -132,7 +133,7 @@ action::helm-upgrade() {
     fi
     local manifest_dir="${deploy_dir:-deployed/manifests}"
     log-info helm "re-rendering to $manifest_dir"
-    run-action always:render
+    run-action always:helm-render
 }
 
 action::helm-install() {
