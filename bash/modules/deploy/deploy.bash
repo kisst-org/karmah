@@ -9,7 +9,7 @@ action::deploy() {
     local deploy_actions=$(add-commas ${deploy_actions:-render,git-diff,ask,git-commit})
     git-add-message "deploy $target_name"
     log-info deploy "deploying $target_name with actions ${deploy_actions// /,}"
-    run-actions $deploy_actions # This is depends on karmah_klass
+    run-sub-actions $deploy_actions # This is depends on karmah_klass
 }
 
 action::plan() {

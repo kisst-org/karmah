@@ -108,7 +108,7 @@ run-action() {
     local vdef; for vdef in ${action_vdefs[$action]:-}; do
         local vref pkg name mandatory default_value av_name
         split-action-vdef-into-vars $vdef
-        local $av_name 
+        local $av_name
         set-action-var-value $vdef
         # clear the source vars for debugging, does not work with sub-actions
         # local ${pkg//-/_}_$name ${action//-/_}_$name
@@ -139,6 +139,23 @@ run-pre-actions() {
       run-actions "$@"
     fi
 }
+run-sub-actions() {
+    local actions=$1 param
+    local parent_actid=$action_id
+    local act; for act in ${actions//,/ }; do
+        if [[ $act == *:* ]]; then
+            param="${act/*:/}"
+            act=${act/:*/}
+        fi
+        local actid=$act^${parent_actid/^/_} # TODO counter for repeating same subaction
+        if [[ -v param ]]; then
+            echo XXX param $param for $actid
+            action_param_value[$actid]="$param"
+        fi
+        run-action $actid
+    done
+}
+
 
 log-from-action() { log-at-level $1 "$module.$action" "$2"; }
 action-log() { log-at-level $1 "$module.$action" "$2"; }
